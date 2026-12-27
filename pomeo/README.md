@@ -10,4 +10,4 @@ Open `index.html` in a browser. There is nothing to install or build. It is laid
 - `icon.png` and `icon-192.png` are drawn by `Art.icon()`
 
 Poems are saved on the device. Other players, votes and friends are samples until there is a server.
-The page texts still need checking against a printed source before launch.
+The wording of every page was checked against Project Gutenberg.
