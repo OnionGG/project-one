@@ -40,11 +40,11 @@ function habitsDone(){const d=peek(now);return S.habits.length>0&&S.habits.every
 function streak(){let n=0,k=now;if(peek(k).ok)n++;for(k=shift(k,-1);peek(k).ok;k=shift(k,-1))n++;$('streak').firstElementChild.textContent=n}
 function drawHabits(){const d=peek(now);$('habits').replaceChildren(...S.habits.map(h=>{const many=h.target>h.step,num=el('span',{});
   const cnt=many?el('span',{class:'count'},num,el('small',{},` / ${h.target.toLocaleString('en-GB')}${h.unit==='g'?'g':h.unit?' '+h.unit:''}`)):null;
-  const b=el('button',{class:'main'},many?null:el('span',{class:'box'}),el('span',{},h.t),cnt),minus=many?el('button',{class:'x','aria-label':'Take one off '+h.t},'−'):null,row=el('div',{class:'item'},b,minus);
+  const b=el('button',{class:'main'},many?null:el('span',{class:'box'}),el('span',{},h.t),cnt),minus=many?el('button',{class:'x','aria-label':'Take one off '+h.t},'−'):null,zero=many?el('button',{class:'x zero','aria-label':`Set ${h.t} back to 0`,title:'Back to 0'}):null,row=el('div',{class:'item'},b,minus,zero);if(zero)zero.innerHTML='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1h2v2h4v1h2v2h1v3h-1v1H9v1H4v-1H3V9h2v1h3V9h1V6H8V5H4v2H2V6H1V5H0V4h1V3h1z"/></svg>';
   const show=()=>{const v=peek(now).habits[h.id]||0;row.classList.toggle('done',v>=h.target);num.textContent=v.toLocaleString('en-GB');if(!many)b.setAttribute('aria-pressed',v>=h.target)};
   const put=v=>{const D=day(now),was=D.ok;D.habits[h.id]=Math.max(0,v);D.ok=habitsDone();save();show();streak();if(cnt){cnt.classList.remove('bump');void cnt.offsetWidth;cnt.classList.add('bump')}if(D.ok&&!was&&!rest()){if(S.sound)Sound.down();toast('All habits done. Streak kept.')}};
   b.onclick=()=>{const v=peek(now).habits[h.id]||0;if(many){click();put(v+h.step)}else{const on=v<h.target;if(S.sound)on?Sound.scribble():Sound.thock();put(on?h.target:0)}};
-  if(minus)minus.onclick=()=>{click();put((peek(now).habits[h.id]||0)-h.step)};show();return row}));
+  if(minus)minus.onclick=()=>{click();put((peek(now).habits[h.id]||0)-h.step)};if(zero)zero.onclick=()=>{click();put(0)};show();return row}));
   if(!S.habits.length)$('habits').append(el('p',{class:'empty'},'No habits yet. Tap "Edit habits" to add one.'))}
 function drawCal(){const[y,m]=view.split('-').map(Number),first=new Date(y,m-1,1,12),pad=(first.getDay()+6)%7,start=shift(key(first),-pad),n=Math.ceil((pad+new Date(y,m,0).getDate())/7)*7;
   $('mon').textContent=first.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
@@ -104,10 +104,10 @@ $('veil').onclick=e=>{if(e.target===$('veil')&&S.last===now&&$('dlg').querySelec
 for(const[f,i,arr]of[['fe','ie','events'],['fg','ig','own']])$(f).onsubmit=e=>{e.preventDefault();const t=$(i).value.trim();if(!t)return;click();day(sel)[arr].push(arr==='own'?{id:uid(),t,done:false}:{id:uid(),t});$(i).value='';save();render();const l=$(arr==='own'?'goals':'events');l.scrollTop=l.scrollHeight};
 for(const b of $('type').children)b.onclick=()=>{click();day(sel).type=b.dataset.t;save();render()};
 for(const[i,n]of[['prev',-1],['next',1]])$(i).onclick=()=>{click();const[y,m]=view.split('-').map(Number);view=key(new Date(y,m-1+n,1,12)).slice(0,7);drawCal()};
-function show(on){open=on;if(on)Scene.snapshot($('blur'));root.classList.toggle('open',on);clearTimeout(show.t);if(on){show.t=setTimeout(()=>{Scene.play(false);morning()},620)}else Scene.play(true)}
+// the street keeps running behind the app. Its soft copy is only dropped once the fade back has finished
+function show(on){open=on;clearTimeout(show.t);if(on)Scene.behind($('blur'));root.classList.toggle('open',on);show.t=setTimeout(()=>on?morning():Scene.behind(null),620)}
 $('enter').onclick=()=>{click();if(S.sound)Sound.up();if(S.street)Sound.street(true);Sound.muffle(true);show(true)};
 $('leave').onclick=()=>{click();Sound.muffle(false);show(false)};
-addEventListener('scene-resized',()=>open&&Scene.snapshot($('blur')));
 document.addEventListener('touchstart',()=>{},{passive:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S)tick()});
 
