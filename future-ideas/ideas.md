@@ -1,18 +1,25 @@
 # Project One: future ideas
 
 ## The street
-- Real-time weather: the scene matches the actual London weather
-- Day and night: the scene follows the time of day
-- Cars driving past, people walking dogs
+- Real weather: sync the weather in the scene to the real weather
+- Real time of day: sync the scene's time of day to the real time
+- Real house lights: sync the lights in the street houses to the real time of day
+- Leaf art: the tree leaves look more like a fluid drawing than pixel art. Look into why, and consider matching them to the ivy on number 51 (`foliage()` in `plane()`, and the ivy at the end of `house()`, both in `scene.js`)
+- Seasons: the plane tree is its own piece (`plane()` in `scene.js`) and takes its leaf colours and thickness as settings, so it can bud, go green, turn gold, go bare and carry snow, and carry on swaying in the wind
+- Cars driving past
 - Updated art, possibly from supplied images
 
 ## Sound
+- Recorded sounds: replace the generated rain, tap and pencil scribble with Epidemic Sound files, to be supplied. Check that the licence covers use inside an app before publishing
 - Individual sounds for different buttons (water, steps, protein)
 - Music
 
 ## The planner
 - Goal times and timers
 - Fix whatever annoys us in other habit apps (to discuss)
+
+## Before publishing
+- First time and returning users: review what someone sees the first time they open the app compared with when they've used it for several days in a row
 
 ## Last: the two builds
 - Private build = this core + Gmail, Claude check-ins and iPad/PC sync
@@ -21,5 +28,3 @@
 
 ## Parked
 - A proper portrait layout
-
-- **Seasons:** the plane tree is its own piece (`plane()` in `scene.js`) and takes its leaf colours and thickness as settings, so it can bud, go green, turn gold, go bare and carry snow and carry on swaying in the wind.
