@@ -419,7 +419,7 @@ function build(){
   front=lit;g=T;seed=77;for(const q of glows)q();chooseFolk();lightMap=lm;
   g.globalCompositeOperation='source-atop';for(const h of halos)pool(g,h[0],h[1],h[2]*1.5,'255,150,64',.34);pool(g,lamp.x,lamp.y+27,225,'255,154,74',.3);g.globalCompositeOperation='source-over';
   base=mk(W,H);g=base.getContext('2d');g.drawImage(back,0,0);drawEye(g,0);g=base.getContext('2d');g.drawImage(front,0,0);for(const l of[tree.wood,...tree.leaves])g.drawImage(l,0,0);
-  g=lampFront.getContext('2d');g.globalCompositeOperation='source-in';g.drawImage(base,22-lamp.x,92-b);
+  g=lampFront.getContext('2d');g.globalCompositeOperation='source-in';g.drawImage(base,0,0);
   cab=shape;g=cab.getContext('2d');g.globalCompositeOperation='source-in';g.drawImage(base,-cx,-cy);cab.x=cx;cab.y=cy;
   // puddles decide where the road mirrors the street
   const rh=H-roadY-1;refl=mk(W,rh);wet=mk(W,rh);{const x=wet.getContext('2d'),d=x.createImageData(W,wet.height),n=noise(64,5),m2=noise(256,9);for(let j=0;j<wet.height;j++)for(let i=0;i<W;i++){const v=n(i*.012,j*.047)*.7+m2(i*.06,j*.23)*.3;d.data[(j*W+i)*4+3]=255*(.34+.62*Math.max(0,Math.min(1,(v-.38)/.22)))}x.putImageData(d,0,0)}
