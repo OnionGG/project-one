@@ -1,0 +1,11 @@
+# Project One
+
+A pixel art daily planner and habit tracker, set on a rainy London street at night.
+
+Open `index.html` in a browser. There is nothing to install or build.
+
+- `scene.js` draws the street and skyline
+- `sound.js` makes every sound
+- `app.js` runs the calendar, goals and habits
+- `store.js` saves your plans on the device
+- `future-ideas/ideas.md` lists what might come next
