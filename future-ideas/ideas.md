@@ -22,4 +22,4 @@
 ## Parked
 - A proper portrait layout
 
-- **Seasons:** the plane tree is its own piece (`plane()` in `scene.js`) and takes its leaf colours and thickness as settings, so it can bud, go green, turn gold, go bare and carry snow, and sway in the wind.
+- **Seasons:** the plane tree is its own piece (`plane()` in `scene.js`) and takes its leaf colours and thickness as settings, so it can bud, go green, turn gold, go bare and carry snow and carry on swaying in the wind.

@@ -4,7 +4,7 @@
 {
 const $c=i=>document.getElementById(i),cv=$c('scene'),out=cv.getContext('2d'),air=$c('air'),A=air.getContext('2d');
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
-let W,H,g,seed=1,back,front,base,roadY,b,sy,lights=[],glows=[],halos=[],stacks=[],drops=[],splash=[],puffs=[],beacons=[],clock,lamp,cab,treeMask,refl,wet,valley,mist,grainT,running=true,last=0,raf=0,odd=0;
+let W,H,g,seed=1,back,front,base,roadY,b,sy,lights=[],glows=[],halos=[],stacks=[],drops=[],splash=[],puffs=[],beacons=[],clock,lamp,cab,tree,treeMask,refl,wet,valley,mist,grainT,running=true,last=0,raf=0,odd=0;
 const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,ri=(p,q)=>p+Math.floor(rnd()*(q-p+1)),m=v=>Math.round(v*1.5);
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
 const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))};
@@ -137,7 +137,7 @@ function park(half,gx){
   const px=t=>gx+Math.sin(t*2.6)*46*t+t*30,pw=t=>40*(1-t)**1.35+5;for(let i=0;i<b-top;i++){const t=i/(b-top),X=px(t),w=pw(t),y=b-i;R(X-w,y,w*2,1,mix('#8d8582','#626673',t));R(X-w,y,1,1,'#4b4a50');R(X+w-1,y,1,1,'#b0a69c')}for(let i=0;i<420;i++){const t=rnd()**1.4,w=pw(t);R(px(t)+(rnd()*2-1)*w*.9,b-t*(b-top),1,1,rnd()<.5?'#a49a92':'#5c5a60')}
   // mid trees, benches and small lamps along the path
   crown(W*.275,top-6,36,30,LEAF,18);R(W*.275-3,top+16,6,22,'#1f1d22');crown(W*.36,top+4,32,25,LEAF,16);R(W*.36-2,top+20,5,20,'#1f1d22');crown(W*.455,top-8,46,34,LEAF,20);R(W*.455-3,top+14,6,24,'#1f1d22');
-  for(const[t,h]of[[.34,58],[.6,38]]){const X=Math.round(px(t)-pw(t)-8*(1-t)-4),Y=Math.round(b-t*(b-top));R(X,Y-h,h>50?3:2,h,K);R(X-2,Y-2,6,2,K);R(X-2,Y-h-1,h>50?7:5,1,K);const s=h>50?5:h>30?3:2;glows.push(()=>{R(X-Math.floor(s/2)+1,Y-h-s-2,s,s+1,'#ffc873');R(X+1,Y-h-s-1,1,s-1||1,'#fff3cf');R(X-Math.floor(s/2),Y-h-s-3,s+2,1,K);R(X+1,Y-h-s-5,1,2,K)});lights.push([X+1,Y-h,h*1.5,'255,160,80',.9]);lights.push([X-6,Y,h*1.1,'255,160,80',.65,.35]);halos.push([X+1,Y-h-s/2,h*.62,.5])}
+  for(const[t,h]of[[.34,58],[.6,38]]){const X=Math.round(px(t)-pw(t)-8*(1-t)-4),Y=Math.round(b-t*(b-top));R(X,Y-h,h>50?3:2,h,K);R(X-2,Y-2,6,2,K);R(X-2,Y-h-1,h>50?7:5,1,K);const s=h>50?5:h>30?3:2;glows.push(()=>{R(X-Math.floor(s/2)+1,Y-h-s-2,s,s+1,'#d99a50');R(X+1,Y-h-s-1,1,s-1||1,'#f3cf92');R(X-Math.floor(s/2),Y-h-s-3,s+2,1,K);R(X+1,Y-h-s-5,1,2,K)});lights.push([X+1,Y-h,h*1.5,'255,160,80',.58]);lights.push([X-6,Y,h*1.1,'255,160,80',.42,.35]);halos.push([X+1,Y-h-s/2,h*.56,.27])}
   {const X=px(.3)-pw(.3)-36,Y=b-20;for(let j=0;j<3;j++)R(X,Y-14+j*4,30,2,'#5d4636');R(X,Y-14,30,1,'#8a6a4c');R(X-1,Y-3,32,2,'#6d523d');for(const e of[1,27]){R(X+e,Y-15,2,20,K);R(X+e-1,Y+4,4,1,K)}}
   for(let x=2;x<half;x+=13)if(Math.abs(x-gx)>64)crown(x,b-17-rnd()*5,12,11,LEAF,4);
   const rail=(x0,x1)=>{R(x0,b-14,x1-x0,14,'#86858f');grain(x0,b-14,x1-x0,14,.8);R(x0,b-15,x1-x0,2,'#c2bfc2');R(x0,b-13,x1-x0,1,'#55566a');for(let x=x0+16;x<x1;x+=33)R(x,b-12,1,12,'#5b5c69');
@@ -153,18 +153,24 @@ function park(half,gx){
   for(let i=-50;i<=50;i++){const y=b-141-Math.sqrt(1-(i/50.5)**2)*30;R(gx+i,y,1,4,K);R(gx+i,y,1,1,KL);if(i%8===0)R(gx+i,y,2,b-138-y,K)}R(gx-50,b-141,101,4,K);R(gx-50,b-141,101,1,KL);for(const s of[-1,1]){arc(gx+s*24,b-151,8,0,7.6,K,2,2);arc(gx+s*9,b-158,6,0,6.283,K,2);arc(gx+s*24,b-152,8,3,5,KL)}
   disc(gx,b-176,4,'#8c6530');R(gx-1,b-179,2,3,'#f0ca7c');R(gx,b-184,1,5,'#d2a452')}
 // the London plane on the pavement. Its own piece, so its leaves can change with the seasons later
-function plane(x,y1,leaves=LEAF,thick=.75){seed=2024;const c=['#5a5143','#a08a6c','#3a342f'],tips=[],y0=Math.round(H*.4),o=mk(W,H),G=g,half=y=>{const t=(y-y0)/(y1-y0);return 19+t*4+(t>.86?((t-.86)/.14)**2*20:0)};
+function plane(x,y1,leaves=LEAF,thick=.75){seed=2024;const c=['#5a5143','#a08a6c','#3a342f'],boughs=[],y0=Math.round(H*.4),o=mk(W,H),G=g,half=y=>{const t=(y-y0)/(y1-y0);return 19+t*4+(t>.78?((t-.78)/.22)**2.4*17:0)};
   for(let j=-9;j<=9;j++){const w=Math.sqrt(1-(j/9.6)**2)*62;R(x-w-3,y1+j,w*2+6,1,j>0?'#a5a2a6':'#55535c');R(x-w,y1+j,w*2,1,'#2a231f')}
   for(let i=0;i<260;i++){const a=rnd()*6.283,d=Math.sqrt(rnd());R(x+Math.cos(a)*d*58,y1+Math.sin(a)*d*8,ri(1,2),1,rnd()<.2?'#8a6236':rnd()<.5?'#3d332c':'#1a1614')}
-  g=o.getContext('2d');for(const[a,l,t,q,h]of[[-2.35,84,17,-9,20],[-1.85,104,20,-5,10],[-1.36,106,22,4,8],[-.98,82,18,8,16]])branch(x+q,y0+h,a,l,t,5,tips,c);
-  for(let y=y0+4;y<y1;y++){const w=half(y)*Math.min(1,.72+(y-y0)/90),e=(rnd()-.5)*1.2;R(x-w+e,y,w*2,1,c[0]);R(x+w-1+e,y,1,1,c[1])}
-  for(const[e,l,h]of[[-1,30,5],[1,31,6],[-.55,17,9],[.6,18,9],[.05,6,10]])for(let i=0;i<=20;i++){const t=i/20,q=x+e*20+Math.sign(e)*l*t,w=9*(1-t)+2;R(q-w/2,y1-14+t*(10+h)+(1-t)*-4,w,12*(1-t)+3,c[0]);R(q-w/2,y1-14+t*(10+h)+(1-t)*-4,w,1,c[1])}
+  g=o.getContext('2d');for(const[a,l,t,q,h]of[[-2.35,84,17,-9,20],[-1.85,104,20,-5,10],[-1.36,106,22,4,8],[-.98,82,18,8,16]]){const tips=[];boughs.push(tips);branch(x+q,y0+h,a,l,t,5,tips,c)}
+  for(let y=y0+4;y<y1+6;y++){const f=Math.max(0,y-y1+1)/7,w=half(Math.min(y,y1))*Math.min(1,.72+(y-y0)/90)*Math.sqrt(1-f*f),e=(rnd()-.5)*1.2;R(x-w+e,y,w*2,1,c[0]);R(x+w-1+e,y,1,1,c[1])}
   for(let k=0;k<3;k++)poly([[x-13+k*9,y0+44],[x-11+k*9,y0+6],[x-8+k*9,y0+44]],'#322d2a');
   // flaking bark over trunk and boughs alike
-  const n=noise(64,21),e=noise(64,33),v0=mk(W,y1+1),D=v0.getContext('2d'),I=D.createImageData(W,y1+1),P={a:[104,98,78],b:[139,130,102],k:[34,30,30]};
-  for(let y=0;y<y1;y++)for(let X=0;X<Math.min(W,x+260);X++){const v=n(X*.11+20,y*.05)*.65+e(X*.3+40,y*.16)*.35,p=v>.72?P.b:v>.57?P.a:v>.545?P.k:0;if(p){const q=(y*W+X)*4;I.data[q]=p[0];I.data[q+1]=p[1];I.data[q+2]=p[2];I.data[q+3]=y<y0?170:235}}
-  D.putImageData(I,0,0);g.globalCompositeOperation='source-atop';g.drawImage(v0,0,0);horiz(g,x-34,x+30,['rgba(14,14,22,.72)','rgba(14,14,22,.3)','rgba(14,14,22,0)','rgba(255,220,170,.12)'],y0+30,y1-y0);g.globalCompositeOperation='source-over';g=G;g.drawImage(o,0,0);treeMask=mk(W/4,H/4);treeMask.getContext('2d').drawImage(o,0,0,W/4,H/4);
-  foliage(tips,15,leaves,thick);lights.push([x+30,y0-40,210,'150,150,130',.55],[x+16,y1-90,120,'255,176,110',.42])}
+  const n=noise(64,21),e=noise(64,33),v0=mk(W,y1+6),D=v0.getContext('2d'),I=D.createImageData(W,y1+6),P={a:[104,98,78],b:[139,130,102],k:[34,30,30]};
+  for(let y=0;y<y1+6;y++)for(let X=0;X<Math.min(W,x+260);X++){const v=n(X*.11+20,y*.05)*.65+e(X*.3+40,y*.16)*.35,p=v>.72?P.b:v>.57?P.a:v>.545?P.k:0;if(p){const q=(y*W+X)*4;I.data[q]=p[0];I.data[q+1]=p[1];I.data[q+2]=p[2];I.data[q+3]=y<y0?170:235}}
+  D.putImageData(I,0,0);g.globalCompositeOperation='source-atop';g.drawImage(v0,0,0);for(let j=0;j<90;j++){g.globalAlpha=j/90;horiz(g,x-34,x+30,['rgba(14,14,22,.72)','rgba(14,14,22,.3)','rgba(14,14,22,0)','rgba(255,220,170,.12)'],y0-10+j,1);}g.globalAlpha=1;horiz(g,x-34,x+30,['rgba(14,14,22,.72)','rgba(14,14,22,.3)','rgba(14,14,22,0)','rgba(255,220,170,.12)'],y0+80,y1-y0);g.globalCompositeOperation='source-over';g=G;treeMask=mk(W/4,H/4);treeMask.getContext('2d').drawImage(o,0,0,W/4,H/4);
+  tree={wood:o,y0,y1,leaves:boughs.map(tips=>{const l=mk(Math.min(W,x+380),y1);g=l.getContext('2d');foliage(tips,15,leaves,thick);return l})};g=G;lights.push([x+30,y0-40,210,'150,150,130',.55],[x+16,y1-90,120,'255,176,110',.42])}
+function shade(l,lm){const o=mk(l.width,l.height),x=o.getContext('2d');x.drawImage(l,0,0);x.globalCompositeOperation='multiply';x.drawImage(lm,0,0);x.globalCompositeOperation='destination-in';x.drawImage(l,0,0);return o}
+// wind: gusts bend the tree more the higher up you go, each bough in its own time. Whole pixels only, so it stays crisp
+function wind(m){return Math.sin(m*.62)*.55+Math.sin(m*1.07+1.3)*.3+Math.sin(m*.23+.6)*.5}
+function bend(l,off){const w=l.width,h=l.height;let from=0,o=off(0);for(let y=1;y<=h;y++){const n=y<h?off(y):NaN;if(n!==o){out.drawImage(l,0,from,w,y-from,o,from,w,y-from);if(o>0)out.drawImage(l,0,from,o,y-from,0,from,o,y-from);from=y;o=n}}}
+function drawTree(m){const{wood,leaves,y1}=tree,gust=wind(m),lean=y=>Math.max(0,(y1-y)/y1)**2*13;
+  bend(wood,y=>Math.round(lean(y)*gust));
+  leaves.forEach((l,i)=>{const own=wind(m-.35-i*.3),flut=1+Math.abs(own)*.9;out.save();out.translate(0,Math.round(Math.sin(m*1.3+i*1.9)*1.1*Math.abs(own)));bend(l,y=>Math.round(lean(y)*(gust*.7+own*.45)+Math.sin(y*.045+m*2.1+i*2)*flut));out.restore()})}
 function lantern(x,y,big){x=Math.round(x);y=Math.round(y);const h=big?26:20,w=big?8:6;R(x-2,y-6,5,6,K);R(x-w,y-8,w*2+1,2,K);R(x-w-2,y-h-10,w*2+5,2,K);R(x-w-2,y-h-10,w*2+5,1,KL);R(x-w,y-h-12,w*2+1,2,K);R(x-w+2,y-h-14,w*2-3,2,K);R(x-1,y-h-18,3,4,K);R(x,y-h-20,1,2,KL);if(!big){R(x-1,y,3,7,K);R(x-3,y+6,7,2,K)}
   glows.push(()=>{for(let j=0;j<h;j++){const q=w-1-(j>h*.72?1:0);R(x-q,y-8-h+j,q*2+1,1,mix('#ffd07a','#f08a30',Math.abs(j/h-.42)*1.6))}R(x-1,y-8-h*.72,3,h*.45,'#fff6d6');R(x,y-8-h*.8,1,3,'#ffe9ae');for(const e of[-w,w,-Math.round(w/3)-1,Math.round(w/3)+1])R(x+e,y-8-h,1,h,'#2a1c14');R(x-w,y-8-Math.round(h*.6),w*2+1,1,'#5b361c')});
   lights.push([x,y-h/2,big?116:94,'255,150,68',big?1:1.12]);halos.push([x,y-8-h/2,big?66:50,.42])}
@@ -286,9 +292,10 @@ function build(){
   const lm=mk(W,H),L=lm.getContext('2d');L.fillStyle='rgb(62,74,104)';L.fillRect(0,0,W,H);L.globalCompositeOperation='lighter';
   for(const l of lights)pool(L,...l);pool(L,lamp.x,lamp.y+27,375,'255,150,72',1);pool(L,lamp.x+6,lamp.y+15,180,'255,176,100',.6);pool(L,lamp.x,roadY,255,'255,150,74',.75,.42);pool(L,cx-50,cy+92,120,'255,232,180',.9,.55);pool(L,cx+282,cy+80,54,'255,60,40',.6);pool(L,W*.97,b-150,285,'255,150,76',.4);
   const lit=mk(W,H),T=lit.getContext('2d');T.drawImage(front,0,0);T.globalCompositeOperation='multiply';T.drawImage(lm,0,0);T.globalCompositeOperation='destination-in';T.drawImage(front,0,0);T.globalCompositeOperation='source-over';
+  tree.wood=shade(tree.wood,lm);tree.leaves=tree.leaves.map(l=>shade(l,lm));
   front=lit;g=T;seed=77;for(const q of glows)q();
   g.globalCompositeOperation='source-atop';for(const h of halos)pool(g,h[0],h[1],h[2]*1.5,'255,150,64',.34);pool(g,lamp.x,lamp.y+27,225,'255,154,74',.3);g.globalCompositeOperation='source-over';
-  base=mk(W,H);g=base.getContext('2d');g.drawImage(back,0,0);g.drawImage(front,0,0);
+  base=mk(W,H);g=base.getContext('2d');g.drawImage(back,0,0);g.drawImage(front,0,0);for(const l of[tree.wood,...tree.leaves])g.drawImage(l,0,0);
   cab=shape;g=cab.getContext('2d');g.globalCompositeOperation='source-in';g.drawImage(base,-cx,-cy);cab.x=cx;cab.y=cy;
   // puddles decide where the road mirrors the street
   const rh=H-roadY-1;refl=mk(W,rh);wet=mk(W,rh);{const x=wet.getContext('2d'),d=x.createImageData(W,wet.height),n=noise(64,5),m2=noise(256,9);for(let j=0;j<wet.height;j++)for(let i=0;i<W;i++){const v=n(i*.012,j*.047)*.7+m2(i*.06,j*.23)*.3;d.data[(j*W+i)*4+3]=255*(.34+.62*Math.max(0,Math.min(1,(v-.38)/.22)))}x.putImageData(d,0,0)}
@@ -308,7 +315,7 @@ function draw(t){const dt=calm.matches?0:Math.min(50,t-last)/1000;last=t;const m
   // mist rolls through the valley, smoke leaves the chimneys
   drift(out,valley,m*6,sy-120,W*.9,190,.42);drift(out,valley,-m*3.6+200,sy-62,W*.7,130,.7);
   for(const p of puffs)for(let i=0;i<9;i++){const q=(m*.085+i/9)%1;orb(out,p.x+q*105+Math.sin(q*7+m*.4)*7,p.y-q*93,6+q*31,'122,126,146',.3*(1-q)*Math.min(1,q*7))}
-  out.globalAlpha=1;out.drawImage(front,0,0);
+  out.globalAlpha=1;out.drawImage(front,0,0);drawTree(m);
   // the wet road mirrors the street
   const X=refl.getContext('2d'),rh=refl.height;X.globalCompositeOperation='copy';X.fillStyle='rgba(0,0,0,0)';X.fillRect(0,0,1,1);X.globalCompositeOperation='source-over';
   for(let r=0;r<rh;r++){const from=roadY-10-r*2.7;if(from<0)break;const o=Math.round(Math.sin(r*.42+m*1.6)*1.7+Math.sin(r*.12-m*.9)*(1.4+r*.022));X.globalAlpha=(r%5===4?.42:.72)*(1-r/rh*.35);X.drawImage(base,0,from,W,1,o,r,W,1)}
