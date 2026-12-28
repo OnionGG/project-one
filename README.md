@@ -8,5 +8,6 @@ Open `index.html` in a browser. There is nothing to install or build.
 - `sound.js` makes every sound
 - `app.js` runs the calendar, goals and habits
 - `store.js` saves your plans on the device
+- `stamp.sh` must be run before each commit that changes the code, so browsers load the new version
 - `future-ideas/ideas.md` lists what might come next
 - `design-notes/` has a folder for each day, with its logs and an end of day summary

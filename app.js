@@ -1,6 +1,10 @@
 {
 const $=i=>document.getElementById(i),root=document.documentElement;
 const DAY_STARTS=4; // the new day begins at 4am, so late streams still count as today
+// Always run the newest version. If a newer one is out, load it, but never while the app screen is open
+const mine=document.querySelector('script[src*="app.js"]')?.src.split('?v=')[1]||'';
+async function newest(){if(!location.protocol.startsWith('http')||open)return;try{const r=await fetch(location.pathname,{cache:'no-store'}),v=r.ok&&(await r.text()).match(/app\.js\?v=(\w+)/)?.[1];
+  if(v&&v!==mine&&!open&&sessionStorage.getItem('project-one-tried')!==v){sessionStorage.setItem('project-one-tried',v);location.replace(location.pathname+'?v='+v)}}catch{}}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const date=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d,12)};
@@ -11,6 +15,7 @@ const fresh=()=>({v:1,last:null,sound:true,street:true,days:{},
   sets:{work:['Home at 3','Eat something','Exercise','Stream'].map(t=>({id:uid(),t})),off:[]},
   habits:[{id:uid(),t:'Brush teeth',target:1,step:1,unit:''},{id:uid(),t:'Water',target:8,step:1,unit:'glasses'},{id:uid(),t:'Steps',target:10000,step:1000,unit:''},{id:uid(),t:'Protein',target:120,step:10,unit:'g'}]});
 let S,sel,now,view,open=false,warned=false,undoFn,toastT;
+if(!$('allday')||!$('tabs')){newest();throw Error('Old page, fetching the new one')}
 const day=k=>S.days[k]??={type:null,own:[],set:{},events:[],habits:{},ok:false};
 const peek=k=>S.days[k]||{type:null,own:[],set:{},events:[],habits:{},ok:false};
 async function save(){if(!await Store.save(S)&&!warned){warned=true;toast("This browser isn't letting the app save, so changes will be lost when you close it.")}}
@@ -141,8 +146,9 @@ function show(on){open=on;clearTimeout(show.t);if(on)Scene.behind($('blur'));roo
 $('enter').onclick=()=>{click();if(S.sound)Sound.up();if(S.street)Sound.street(true);Sound.muffle(true);show(true)};
 $('leave').onclick=()=>{click();Sound.muffle(false);show(false)};
 document.addEventListener('touchstart',()=>{},{passive:true});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S)tick()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S){tick();newest()}});
 
+setTimeout(newest);
 async function boot(d){S=await Store.load();if(!S||S.v!==1)S=fresh();S.street??=true;now=sel=today();view=now.slice(0,7);tick();render();setInterval(tick,1000);
   if(d?.open){$('ie').value=d.ie||'';$('ig').value=d.ig||'';show(true)}}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({open,ie:$('ie').value,ig:$('ig').value}));
