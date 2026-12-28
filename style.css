@@ -59,6 +59,10 @@ p{font-weight:400}
 .tag{display:block;color:var(--soft);font-size:19px}
 .count{margin-inline-start:auto;font-size:27px;font-variant-numeric:tabular-nums;white-space:nowrap}.count small{font-size:21px;color:var(--soft)}.done .count{color:var(--amber)}
 .bump{animation:bump .16s}@keyframes bump{40%{transform:scale(1.18)}}
+#cal #allday{flex:none;min-height:0;max-height:101px;gap:5px}#allday:empty{display:none}#allday .main{min-height:48px;padding-block:4px}#allday .main>span{flex:1;display:flex;align-items:baseline;justify-content:space-between;gap:10px}#allday .tag{flex:none;color:var(--amber)}
+.tag b{font-weight:400;color:var(--amber);margin-inline-end:9px;font-variant-numeric:tabular-nums}.left{font-variant-numeric:tabular-nums}
+.soon .left{color:var(--ink);background:rgba(255,201,116,.24);border-radius:5px;padding:1px 7px}.past .main{opacity:.6}
+#when{font-size:44px;min-height:76px;text-align:center;color:var(--amber);font-variant-numeric:tabular-nums;-webkit-appearance:none;appearance:none}#when::-webkit-date-and-time-value{text-align:center}#when[hidden],.note[hidden]{display:none}.note{color:var(--soft)}
 .empty{color:var(--soft);padding:8px 2px}
 form{display:flex;gap:7px}
 input,textarea{background:rgba(4,6,18,.44);border:1px solid var(--line);border-radius:9px;min-height:46px;padding:8px 12px;width:100%;-webkit-user-select:text;user-select:text}

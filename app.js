@@ -46,14 +46,38 @@ function drawHabits(){const d=peek(now);$('habits').replaceChildren(...S.habits.
   b.onclick=()=>{const v=peek(now).habits[h.id]||0;if(many){click();put(v+h.step)}else{const on=v<h.target;if(S.sound)on?Sound.scribble():Sound.thock();put(on?h.target:0)}};
   if(minus)minus.onclick=()=>{click();put((peek(now).habits[h.id]||0)-h.step)};if(zero)zero.onclick=()=>{click();put(0)};show();return row}));
   if(!S.habits.length)$('habits').append(el('p',{class:'empty'},'No habits yet. Tap "Edit habits" to add one.'))}
+// Calendar events are either all day, or have a time like '15:30' in `at`. Anything saved before times existed counts as all day
+const timed=e=>/^([01]\d|2[0-3]):[0-5]\d$/.test(e.at||'');
+const late=at=>+at.slice(0,2)<DAY_STARTS; // 1am belongs to the night before, like the rest of the app
+const moment=(k,at)=>{const d=date(k),[h,m]=at.split(':').map(Number);d.setDate(d.getDate()+(late(at)?1:0));d.setHours(h,m,0,0);return d.getTime()};
+const over=(e,k)=>Date.now()-moment(k,e.at)>=36e5; // an hour after it starts, an event counts as done and sinks below what's still to come
+const inOrder=(l,k)=>[...l.filter(e=>!timed(e)),...l.filter(timed).sort((a,b)=>(k===now?over(a,k)-over(b,k):0)||moment(k,a.at)-moment(k,b.at))];
+let counting=[];
+function until(at,k){const s=Math.ceil((at-Date.now())/1000),m=Math.ceil(s/60),two=n=>String(n).padStart(2,'0');
+  if(s<=0){const ago=Math.floor(-s/60);return ago<1?'now':ago<60?`started ${ago} min ago`:'done'}
+  if(s<=600)return`in ${Math.floor(s/60)}:${two(s%60)}`;if(m<60)return`in ${m} min`;if(m<1440)return`in ${Math.floor(m/60)}h${m%60?` ${m%60}m`:''}`;
+  const n=Math.max(1,Math.round((date(k)-date(now))/864e5));return n===1?'tomorrow':`in ${n} days`}
+function countdown(){if(counting.some(c=>!c.over&&Date.now()-c.at>=36e5)){drawCal();return}for(const c of counting){const t=until(c.at,c.k),gone=c.at-Date.now();if(c.left.textContent!==t)c.left.textContent=t;c.row.classList.toggle('past',t==='done');c.row.classList.toggle('soon',gone<=36e5&&gone>-36e5)}}
+// asks when something is: used for new events, and for changing one you tap
+function askWhen(k,e,added){const old=timed(e),next=new Date(Date.now()+36e5),pad=n=>String(n).padStart(2,'0');let all=!old&&!added;
+  const time=el('input',{type:'time',id:'when','aria-label':'Time',required:true,value:old?e.at:k===now?pad(next.getHours())+':00':'09:00'}),name=added?null:el('input',{value:e.t,maxLength:120,'aria-label':'Event'}),note=el('p',{class:'note'});
+  const paint=()=>{time.hidden=all;note.hidden=all||!time.value||!late(time.value);if(!note.hidden)note.textContent=`That's in the early hours, after ${say(k,{weekday:'long'})} night.`};time.oninput=paint;paint();
+  const done=()=>{if(!all&&!time.value){time.focus();return}click();if(name?.value.trim())e.t=name.value.trim();if(all)delete e.at;else e.at=time.value.slice(0,5);if(added)added();save();close();render();
+    if(sel===k)[...$('allday').children,...$('events').children][inOrder(peek(k).events,k).indexOf(e)]?.scrollIntoView({block:'nearest',inline:'nearest'})};
+  time.onkeydown=x=>{if(x.key==='Enter')done()};
+  dialog(el('h2',{},added?e.t:'Change event'),el('h3',{},say(k,{weekday:'long',day:'numeric',month:'long'})),name,seg([[false,'At a time'],[true,'All day']],all,v=>{all=v;paint()}),time,note,
+    el('div',{class:'end'},el('button',{onclick(){click();close()}},'Cancel'),el('button',{class:'pri',onclick:done},added?'Add':'Save')))}
 function drawCal(){const[y,m]=view.split('-').map(Number),first=new Date(y,m-1,1,12),pad=(first.getDay()+6)%7,start=shift(key(first),-pad),n=Math.ceil((pad+new Date(y,m,0).getDate())/7)*7;
   $('mon').textContent=first.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
   $('days').replaceChildren(...['M','T','W','T','F','S','S'].map(t=>el('i',{},t)),...Array.from({length:n},(_,i)=>{const k=shift(start,i),d=peek(k),c=[k.slice(0,7)!==view&&'out',k===now&&'today',k===sel&&'on',(d.events.length||d.own.length)&&'has'].filter(Boolean).join(' ');
     return el('button',{class:c,'aria-label':say(k,{weekday:'long',day:'numeric',month:'long'}),'aria-pressed':k===sel,onclick(){click();sel=k;view=k.slice(0,7);render()}},String(date(k).getDate()))}));
   $('onhead').textContent=sel===now?"What's on today":"What's on "+say(sel,{weekday:'long',day:'numeric',month:'short'});
-  const ev=peek(sel).events;$('events').replaceChildren(...ev.map(e=>el('div',{class:'item'},el('span',{class:'plain'},e.t),el('button',{class:'x','aria-label':'Remove '+e.t,onclick(){click();const k=sel,was=[...ev];day(k).events=ev.filter(x=>x!==e);save();render();toast('Removed',()=>day(k).events=was)}},'×'))));
+  const ev=peek(sel).events,k=sel;counting=[];const rows=inOrder(ev,k).map(e=>{const left=el('span',{class:'left'}),row=el('div',{class:'item'},
+      el('button',{class:'main','aria-label':`${e.t}, ${timed(e)?e.at:'all day'}. Change`,onclick(){click();askWhen(k,e)}},el('span',{},e.t,el('small',{class:'tag'},timed(e)?el('b',{},e.at):'All day',left))),
+      el('button',{class:'x','aria-label':'Remove '+e.t,onclick(){click();const was=[...ev];day(k).events=ev.filter(x=>x!==e);save();render();toast('Removed',()=>day(k).events=was)}},'×'));
+    if(timed(e))counting.push({at:moment(k,e.at),k,left,row,over:over(e,k)});return row}),whole=ev.filter(e=>!timed(e)).length;$('allday').replaceChildren(...rows.slice(0,whole));$('events').replaceChildren(...rows.slice(whole));countdown();
   if(!ev.length)$('events').append(el('p',{class:'empty'},'Nothing on.'))}
-function tick(){const d=new Date;$('time').textContent=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});const t=today();$('date').textContent=say(t,{weekday:'long',day:'numeric',month:'long'});
+function tick(){const d=new Date;$('time').textContent=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});countdown();const t=today();$('date').textContent=say(t,{weekday:'long',day:'numeric',month:'long'});
   if(t!==now){const follow=sel===now;now=t;if(follow){sel=t;view=t.slice(0,7)}render();if(open)morning()}}
 function render(){drawCal();drawGoals();drawHabits();streak()}
 
@@ -68,7 +92,7 @@ $('finale').onclick=()=>{if(typing){clearTimeout(typing);typing=0;for(const c of
   if(S.sound)Sound.deep();$('finale').hidden=true;$('app').inert=false;root.classList.remove('rest')};
 
 // Dialogs
-function dialog(...kids){$('dlg').replaceChildren(...kids);$('veil').hidden=false;$('app').inert=true;$('dlg').scrollTop=0;$('dlg').setAttribute('aria-label',$('dlg').querySelector('h2').textContent)}
+function dialog(...kids){$('dlg').replaceChildren(...kids.filter(Boolean));$('veil').hidden=false;$('app').inert=true;$('dlg').scrollTop=0;$('dlg').setAttribute('aria-label',$('dlg').querySelector('h2').textContent)}
 function close(){$('veil').hidden=true;$('app').inert=false}
 const seg=(opts,val,set)=>{const box=el('div',{class:'seg'});const paint=()=>[...box.children].forEach((b,i)=>b.setAttribute('aria-pressed',opts[i][0]===val));box.append(...opts.map(([v,t])=>el('button',{type:'button',onclick(){click();val=v;set(v);paint()}},t)));paint();return box};
 function sortOut(from,to,head,yes,no,btn,finish){let type=peek(to).type;const seen=new Set,items=[];
@@ -101,7 +125,8 @@ $('settings').onclick=()=>{click();const ta=el('textarea',{id:'backup',rows:3,pl
       el('button',{onclick(){try{const d=JSON.parse(ta.value);if(d.v!==1||!d.days||!d.sets?.work||!d.sets.off||!Array.isArray(d.habits))throw 0;const old=S;S=d;S.street??=true;save();close();render();toast('Backup restored',()=>S=old)}catch{toast("That isn't a Project One backup. Paste the whole text and try again.")}}},'Restore'),el('button',{class:'pri',onclick(){click();close()}},'Done')))};
 $('veil').onclick=e=>{if(e.target===$('veil')&&S.last===now&&$('dlg').querySelector('#backup'))close()};
 
-for(const[f,i,arr]of[['fe','ie','events'],['fg','ig','own']])$(f).onsubmit=e=>{e.preventDefault();const t=$(i).value.trim();if(!t)return;click();day(sel)[arr].push(arr==='own'?{id:uid(),t,done:false}:{id:uid(),t});$(i).value='';save();render();const l=$(arr==='own'?'goals':'events');l.scrollTop=l.scrollHeight};
+for(const[f,i,arr]of[['fe','ie','events'],['fg','ig','own']])$(f).onsubmit=e=>{e.preventDefault();const t=$(i).value.trim();if(!t)return;click();if(arr==='events'){const k=sel,ev={id:uid(),t};$(i).blur();askWhen(k,ev,()=>{day(k).events.push(ev);$(i).value=''});return}
+  day(sel).own.push({id:uid(),t,done:false});$(i).value='';save();render();$('goals').scrollTop=$('goals').scrollHeight};
 for(const b of $('type').children)b.onclick=()=>{click();day(sel).type=b.dataset.t;save();render()};
 for(const[i,n]of[['prev',-1],['next',1]])$(i).onclick=()=>{click();const[y,m]=view.split('-').map(Number);view=key(new Date(y,m-1+n,1,12)).slice(0,7);drawCal()};
 // upright phones show one column at a time
