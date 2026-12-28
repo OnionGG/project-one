@@ -9,4 +9,4 @@ Open `index.html` in a browser. There is nothing to install or build.
 - `app.js` runs the calendar, goals and habits
 - `store.js` saves your plans on the device
 - `future-ideas/ideas.md` lists what might come next
-- `design-notes/` keeps a dated log of what has been decided and built
+- `design-notes/` has a folder for each day, with its logs and an end of day summary
