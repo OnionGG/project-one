@@ -89,16 +89,16 @@ const EYE=24;function wheel(k){return eye.frames[k]??=(()=>{const{x,y,r}=eye,e=r
   arc(x,y,r,0,6.284,'#b4a5c2');arc(x,y,r-3,0,6.284,'#666d90');for(let a=0;a<96;a++){const q=a0+a/48*Math.PI;line(x+Math.cos(q)*(r-3),y+Math.sin(q)*(r-3),x+Math.cos(q+.045)*r,y+Math.sin(q+.045)*r,'#837f9f')}
   for(let a=0;a<32;a++){const q=a0+a/16*Math.PI;R(x+Math.cos(q)*(r+3)-1,y+Math.sin(q)*(r+3)-2,4,4,'#8c5470')}
   haze(.08,.46,'58,68,98');vert(g,sy-60,sy+30,FOG,x-e,e*2);g=G;return o})()}
-function drawEye(G,m){const{x,y,r,front}=eye,e=r+9,step=m/2.6*EYE,k=Math.floor(step)%EYE,turn=Math.floor(step/EYE),a0=k/EYE*Math.PI/16;G.drawImage(wheel(k),x-e,y-e);g=G;
-  for(let a=0;a<32;a++){const q=a0+a/16*Math.PI,id=((a-turn)%32+32)%32,v=.5+.5*Math.sin(m*1.7+id*2.4)*Math.sin(m*.63+id*1.3),X=x+Math.cos(q)*(r+3),Y=y+Math.sin(q)*(r+3);if(v<.3)continue;G.globalAlpha=Math.min(1,(v-.3)*2);R(X-1,Y-2,4,4,'#d87a99');R(X,Y-1,2,2,id%4?'#ffc9d6':'#fff3e0');orb(G,X+1,Y,7,'255,120,160',(v-.3)*.55)}
-  G.globalAlpha=1;orb(G,x,y,r*1.5,'226,120,150',.12);G.drawImage(front,x-e,y-e)}
+function drawEye(G,m){const{x,y,r,front}=eye,e=r+9,step=m/2.6*EYE,k=Math.floor(step)%EYE,turn=Math.floor(step/EYE),a0=k/EYE*Math.PI/16;G.drawImage(wheel(k),x-e,y-e);if(now.day>.01){G.globalAlpha=now.day;G.drawImage((eye.light??=[])[k]??=grade(wheel(k)),x-e,y-e);G.globalAlpha=1}g=G;
+  for(let a=0;a<32;a++){const q=a0+a/16*Math.PI,id=((a-turn)%32+32)%32,v=.5+.5*Math.sin(m*1.7+id*2.4)*Math.sin(m*.63+id*1.3),X=x+Math.cos(q)*(r+3),Y=y+Math.sin(q)*(r+3);if(v<.3)continue;G.globalAlpha=Math.min(1,(v-.3)*2)*(1-.75*now.day);R(X-1,Y-2,4,4,'#d87a99');R(X,Y-1,2,2,id%4?'#ffc9d6':'#fff3e0');orb(G,X+1,Y,7,'255,120,160',(v-.3)*.55*(1-now.day))}
+  G.globalAlpha=1;orb(G,x,y,r*1.5,'226,120,150',.12*(1-now.day));G.drawImage(front,x-e,y-e);if(now.day>.01){G.globalAlpha=now.day;G.drawImage(eye.frontD??=grade(front),x-e,y-e);G.globalAlpha=1}}
 // office windows: now and then one goes out, and very rarely a whole building
 let dark=[],nextOff=0,nextBlock=0;
-function visible(u,b){return u.see??=(()=>{skyPx??=back.getContext('2d').getImageData(0,Math.max(0,sy-330),Math.ceil(W*.56),Math.min(sy,330));const top=Math.max(0,sy-330);return u.px.flatMap(([x,y,on,off])=>{const p=((y-top)*skyPx.width+x)*4;if(x<0||x>=skyPx.width||y<top||y>=sy)return[];return hazed(on,y,b.air).every((v,i)=>Math.abs(v-skyPx.data[p+i])<9)?[[x,y,`rgb(${hazed(off,y,b.air).map(Math.round)})`]]:[]})})()}
+function visible(u,b){return u.see??=(()=>{skyPx??=night.all.getContext('2d').getImageData(0,Math.max(0,sy-330),Math.ceil(W*.56),Math.min(sy,330));const top=Math.max(0,sy-330);return u.px.flatMap(([x,y,on,off])=>{const p=((y-top)*skyPx.width+x)*4;if(x<0||x>=skyPx.width||y<top||y>=sy)return[];return hazed(on,y,b.air).every((v,i)=>Math.abs(v-skyPx.data[p+i])<9)?[[x,y,`rgb(${hazed(off,y,b.air).map(Math.round)})`]]:[]})})()}
 function twinkle(m){if(calm.matches)return;if(!nextBlock){nextOff=m+12;nextBlock=m+240+Math.random()*300}
   if(m>nextOff){nextOff=m+20+Math.random()*30;for(let i=0;i<12;i++){const b=blocks[Math.floor(Math.random()*blocks.length)],u=b.units[Math.floor(Math.random()*b.units.length)];if(u&&visible(u,b).length>1&&!dark.some(d=>d.u===u)){dark.push({u,px:u.see,a:m,z:m+14+Math.random()*30});break}}}
   if(m>nextBlock){nextBlock=m+600+Math.random()*600;const big=blocks.map(b=>[b,b.units.filter(u=>visible(u,b).length)]).filter(q=>q[1].length>24);if(big.length){const[,us]=big[Math.floor(Math.random()*big.length)],z=m+34+Math.random()*12;for(const u of us)if(!dark.some(d=>d.u===u))dark.push({u,px:u.see,a:m+Math.random()*8,z:z+Math.random()*12})}}
-  dark=dark.filter(d=>m<d.z);for(const d of dark){const v=Math.min(1,(m-d.a)/2.4,(d.z-m)/2.4);if(v<=0)continue;out.globalAlpha=v;for(const[x,y,c]of d.px){out.fillStyle=c;out.fillRect(x,y,1,1)}}out.globalAlpha=1}
+  dark=dark.filter(d=>m<d.z);if(now.day<.4)for(const d of dark){const v=Math.min(1,(m-d.a)/2.4,(d.z-m)/2.4);if(v<=0)continue;out.globalAlpha=v*(1-now.day*2.5);for(const[x,y,c]of d.px){out.fillStyle=c;out.fillRect(x,y,1,1)}}out.globalAlpha=1}
 // the flag over Victoria Tower
 function drawFlag(m){flagC??=(()=>{const o=mk(26,14),G=g;g=o.getContext('2d');for(let j=0;j<14;j++)for(let i=0;i<26;i++){const x=Math.abs(i-12.5),y=Math.abs(j-6.5),d=Math.min(Math.abs((i-12.5)/13-(j-6.5)/7),Math.abs((i-12.5)/13+(j-6.5)/7));R(i,j,1,1,x<1.6||y<1.6?'#c23b48':x<3||y<3?'#dcdbe4':d<.1?'#c23b48':d<.3?'#dcdbe4':'#2b478c')}g=G;return o})();
   for(let i=0;i<26;i++){const s=Math.sin(i*.34-m*2.6)*i/26;out.drawImage(flagC,i,0,1,14,flag.x+i,flag.y+Math.round(s*1.8+i*.06),1,14);if(s>.45){out.fillStyle='rgba(8,10,28,.28)';out.fillRect(flag.x+i,flag.y+Math.round(s*1.8+i*.06),1,14)}}}
@@ -191,7 +191,7 @@ function plane(x,y1,leaves=LEAF,thick=.75,big=1){seed=2024;const c=['#5a5143','#
   tree={wood:o,y0,y1,leaves:boughs.map(tips=>{const l=mk(Math.min(W,x+Math.round(380*big)),y1);g=l.getContext('2d');foliage(tips,15,leaves,thick);return l})};g=G;lights.push([x+30,y0-40,210,'150,150,130',.55],[x+16,y1-90,120,'255,176,110',.42])}
 function shade(l,lm){const o=mk(l.width,l.height),x=o.getContext('2d');x.drawImage(l,0,0);x.globalCompositeOperation='multiply';x.drawImage(lm,0,0);x.globalCompositeOperation='destination-in';x.drawImage(l,0,0);return o}
 // wind: gusts bend the tree more the higher up you go, each bough in its own time. Whole pixels only, so it stays crisp
-function wind(m){return Math.sin(m*.62)*.55+Math.sin(m*1.07+1.3)*.3+Math.sin(m*.23+.6)*.5}
+function wind(m){return(Math.sin(m*.62)*.55+Math.sin(m*1.07+1.3)*.3+Math.sin(m*.23+.6)*.5)*now.wind}
 function bend(l,off){const w=l.width,h=l.height;let from=0,o=off(0);for(let y=1;y<=h;y++){const n=y<h?off(y):NaN;if(n!==o){out.drawImage(l,0,from,w,y-from,o,from,w,y-from);if(o>0)out.drawImage(l,0,from,o,y-from,0,from,o,y-from);from=y;o=n}}}
 function drawTree(m){const{wood,leaves,y1}=tree,gust=wind(m),lean=y=>Math.max(0,(y1-y)/y1)**2*19;
   bend(wood,y=>Math.round(lean(y)*gust));
@@ -390,6 +390,39 @@ function neighbours(m){mirrored=[];if(calm.matches||doors.length<3)return;const 
     if(stairs&&doorA>0)drawDoor(A,doorA,1)}
   out.drawImage(lampFront,lamp.x-22,b-92)}
 
+/* ---------- daylight and weather ---------- */
+// Everything is painted twice, once for night and once for day, then mixed to match the sun. `now` is what the picture shows, `aim` is where it is heading
+const RAINY={day:0,low:0,cloud:1,rain:1,snow:0,fog:.15,wind:1,thunder:0,wet:1,alt:-30,az:0,moon:.5};let now={...RAINY},aim={...RAINY},night={},dayPaint={},skyC,skyN,stars,cloudT,valleyD,mistD,shown='',flash=0,nextFlash=0,eased=0;
+const mixN=(a,z,t)=>a+(z-a)*t,rgb=c=>`rgb(${c.map(Math.round)})`,mix3=(p,q,t)=>p.map((v,i)=>mixN(v,q[i],t)),step01=(v,a,z)=>ease(ramp(v,a,z));
+// turn night paint for the far city into hazy daylight paint
+function grade(c){const o=mk(c.width,c.height),x=o.getContext('2d',{willReadFrequently:true});x.drawImage(c,0,0);const d=x.getImageData(0,0,o.width,o.height),p=d.data;for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const r=p[i],q=p[i+1],u=p[i+2],l=(r*.3+q*.59+u*.11)/255,w=Math.max(0,r-u)/255,v=88+Math.min(1,l*1.42)*150;p[i]=v*.86+w*66;p[i+1]=v*.96+w*24;p[i+2]=v*1.11-w*50}x.putImageData(d,0,0);return o}
+const DAYLIGHT=[226,232,242];
+function tinted(o,src,col){const x=o.getContext('2d');x.globalCompositeOperation='multiply';x.fillStyle=col;x.fillRect(0,0,o.width,o.height);x.globalCompositeOperation='destination-in';x.drawImage(src,0,0);x.globalCompositeOperation='source-over'}
+function daylit(src){const o=mk(src.width,src.height);o.getContext('2d').drawImage(src,0,0);tinted(o,src,rgb(DAYLIGHT));return o}
+const gradient=(G,h,list)=>{const q=G.createLinearGradient(0,0,0,h);list.forEach((c,i)=>q.addColorStop(i/(list.length-1),c));G.fillStyle=q};
+function paintSky(){const G=skyC.getContext('2d'),{day,low,cloud,alt,az}=now,h=sy+20,clear=1-Math.min(1,cloud);G.globalAlpha=1;G.globalCompositeOperation='source-over';G.drawImage(skyN,0,0);
+  if(day<1&&clear>.02){G.globalAlpha=clear;gradient(G,h,['#040817','#081027','#101a3a','#1d2850','#343c63','#4b4a68']);G.fillRect(0,0,W,h);G.drawImage(stars,0,0);
+    // the moon, with its real phase, once the cloud is thin enough
+    G.globalAlpha=Math.max(0,Math.min(1,(clear-.12)*2));const x=X0+Math.round((X1-X0)*.66),y=Math.round(tall?H*.3:74),r=tall?17:14,ph=now.moon;pool(G,x,y,r*7,'190,205,245',.3);for(let j=-r;j<=r;j++){const w=Math.floor(Math.sqrt(r*r-j*j+r*.6)),c=Math.cos(ph*2*Math.PI),a=ph<.5?c*w:-w,z=ph<.5?w:-c*w;if(z-a>=1){G.fillStyle='#e9e6d8';G.fillRect(Math.round(x+a),y+j,Math.round(z-a),1);for(const[cx,cy,cr]of[[-4,-3,3],[4,2,4],[-2,6,2]]){const q=cr*cr-(j-cy)**2;if(q>0){const k=Math.sqrt(q),p=Math.max(a,cx-k),e=Math.min(z,cx+k);if(e>p){G.fillStyle='#c9c8c2';G.fillRect(Math.round(x+p),y+j,Math.round(e-p),1)}}}}}}
+  if(day>0){G.globalAlpha=day;const A=[[62,116,186],[92,146,206],[132,176,219],[172,202,227],[205,219,229],[222,226,226]],B=[[126,137,152],[140,150,164],[156,165,177],[172,179,188],[186,191,197],[196,199,202]];gradient(G,h,A.map((c,i)=>rgb(mix3(c,B[i],Math.min(1,cloud)**1.4))));G.fillRect(0,0,W,h);G.fillStyle=rgb(mix3([205,214,222],[178,184,192],cloud));G.fillRect(0,h,W,H)}
+  // sunrise and sunset colour along the horizon
+  if(low>.01){G.globalAlpha=low*(1-.62*Math.min(1,cloud));const q=G.createLinearGradient(0,0,0,h);for(const[k,c]of[[0,'rgba(70,60,120,.1)'],[.4,'rgba(150,90,140,.32)'],[.7,'rgba(238,130,110,.62)'],[.92,'rgba(255,178,104,.85)'],[1,'rgba(255,202,130,.9)']])q.addColorStop(k,c);G.fillStyle=q;G.fillRect(0,0,W,h)}
+  if(alt>-1.5&&cloud<.9){const x=X0+(X1-X0)*Math.max(.04,Math.min(.96,(az-70)/220)),y=sy-24-Math.min(1,alt/58)*(sy-70),v=Math.min(1,(.9-cloud)*2.4),c=low>.5?'255,196,120':'255,244,214';G.globalAlpha=1;pool(G,x,y,150,c,.75*v);G.globalAlpha=v;const G0=g;g=G;disc(Math.round(x),Math.round(y),11,low>.5?'#ffd494':'#fff8e2');g=G0}
+  G.globalAlpha=1}
+// mix night and day into the pictures the frame loop uses
+function blend(){const{day,low,cloud}=now,sun=1-Math.min(1,cloud),tint=rgb(mix3([255,255,255],mix3(mix3([196,203,214],[255,250,240],sun),[255,206,166],low*.75*(.3+.7*sun)),Math.min(1,day*1.4)));
+  const lay=(cur,n,d)=>{const x=cur.getContext('2d');x.globalAlpha=1;x.globalCompositeOperation='copy';x.drawImage(n,0,0);if(day>0){x.globalCompositeOperation='source-atop';x.globalAlpha=day;x.drawImage(d,0,0);x.globalAlpha=1;tinted(cur,n,tint)}x.globalCompositeOperation='source-over'};
+  paintSky();lay(back,night.city,dayPaint.city);lay(front,night.front,dayPaint.front);lay(tree.wood,night.wood,dayPaint.wood);tree.leaves.forEach((l,i)=>lay(l,night.leaves[i],dayPaint.leaves[i]));
+  {const x=lightMap.getContext('2d');x.globalAlpha=1;x.drawImage(night.light,0,0);if(day>0){x.globalAlpha=day;x.fillStyle=rgb(DAYLIGHT.map((v,i)=>v*parseInt(tint.slice(4).split(',')[i])/255));x.fillRect(0,0,W,H);x.globalAlpha=1}}
+  {const x=base.getContext('2d');x.drawImage(skyC,0,0);x.drawImage(back,0,0);drawEye(x,0);x.drawImage(front,0,0);for(const l of[tree.wood,...tree.leaves])x.drawImage(l,0,0)}
+  for(const[c,m,x,y]of[[lampFront,night.lampMask,0,0],[cab,night.cabMask,-cab.x,-cab.y]]){const q=c.getContext('2d');q.globalCompositeOperation='copy';q.drawImage(m,0,0);q.globalCompositeOperation='source-in';q.drawImage(base,x,y);q.globalCompositeOperation='source-over'}
+  $c('vig').style.opacity=1-.72*day}
+const copyOf=c=>{const o=mk(c.width,c.height);o.getContext('2d').drawImage(c,0,0);return o};
+// ease towards the latest weather and sun over a few seconds, a few steps a second
+function drift2(t){if(t-eased<110)return;eased=t;let moved=false;for(const k in aim){const gap=aim[k]-now[k];if(!gap)continue;if(k==='alt'||k==='az'||k==='moon'||Math.abs(gap)<.004)now[k]=aim[k];else now[k]+=gap*.12;moved=true}
+  if(moved){const key=['day','low','cloud','alt','moon'].map(k=>Math.round(now[k]*200)).join();if(key!==shown){shown=key;blend()}}}
+function setSky(w){const alt=w.alt,first=!setSky.done;aim={day:step01(alt,-7,5),low:step01(alt,-9,-1)*(1-step01(alt,3,13)),cloud:Math.min(1,w.cloud),rain:w.rain,snow:w.snow,fog:w.fog,wind:Math.max(.35,Math.min(1.7,w.wind/20)),thunder:w.thunder,wet:w.wet,alt,az:w.az,moon:w.moon};if(first){setSky.done=true;now={...aim};shown='';blend()}if(calm.matches){now={...aim};blend();draw(performance.now())}}
+
 /* ---------- put it together ---------- */
 function build(){
   // a phone held upright gets its own framing: the same street, closer in. The canvas is wider than the screen and X0 to X1 is the part you see
@@ -399,7 +432,7 @@ function build(){
   cv.width=W;cv.height=H;air.width=Math.ceil(W/4);air.height=Math.ceil(H/4);for(const c of[cv,air]){c.style.width=cw;c.style.height=ch;c.style.left=-X0*k/dpr+'px'}cv.style.imageRendering=k<1.9&&k!==1?'auto':'';
   seed=90210;lights=[];glows=[];halos=[];stacks=[];puffs=[];folk=[];doors=[];splash=[];roadY=Math.round(H*(tall?.83:.8));b=roadY-48;sy=b-66;
   const half=Math.round(W/2),gx=Math.round(W*.192),cx=Math.round(W*.635),cy=roadY-70;
-  back=mk(W,H);g=back.getContext('2d');sky();skyline();
+  skyN=mk(W,H);g=skyN.getContext('2d');sky();back=mk(W,H);g=back.getContext('2d');skyline();night.city=copyOf(back);{const o=copyOf(skyN);o.getContext('2d').drawImage(back,0,0);night.all=o}
   front=mk(W,H);g=front.getContext('2d');park(half,gx);
   // york stone pavement, slabs running towards us
   R(0,b,W,roadY-b,'#77757d');{const rows=[0,10,23,42];for(let r=0;r<3;r++){const y0=b+rows[r],h=rows[r+1]-rows[r];for(let x=-W*.15-(r%2)*24;x<W*1.15;x+=48+r*3){const q=e=>W/2+(e-W/2)*(1+(rows[r])*.0022),c=mix('#6b6972','#8b878c',rnd());poly([[q(x),y0],[q(x+47+r*3),y0],[W/2+(x+47+r*3-W/2)*(1+rows[r+1]*.0022),y0+h],[W/2+(x-W/2)*(1+rows[r+1]*.0022),y0+h]],c)}R(0,y0,W,1,'#46464f');R(0,y0+1,W,1,'#96929a')}}grain(0,b,W,42,1);
@@ -416,22 +449,31 @@ function build(){
   // light: a dark blue night, then warm pools multiplied into the paint
   const lm=mk(W,H),L=lm.getContext('2d');L.fillStyle='rgb(62,74,104)';L.fillRect(0,0,W,H);L.globalCompositeOperation='lighter';
   for(const l of lights)pool(L,...l);pool(L,lamp.x,lamp.y+27,375,'255,150,72',1);pool(L,lamp.x+6,lamp.y+15,180,'255,176,100',.6);pool(L,lamp.x,roadY,255,'255,150,74',.75,.42);pool(L,cx-50,cy+92,120,'255,232,180',.9,.55);pool(L,cx+282,cy+80,54,'255,60,40',.6);pool(L,W*.97,b-150,285,'255,150,76',.4);
+  dayPaint={front:daylit(front),wood:daylit(tree.wood),leaves:tree.leaves.map(daylit),city:grade(night.city)};
   const lit=mk(W,H),T=lit.getContext('2d');T.drawImage(front,0,0);T.globalCompositeOperation='multiply';T.drawImage(lm,0,0);T.globalCompositeOperation='destination-in';T.drawImage(front,0,0);T.globalCompositeOperation='source-over';
   tree.wood=shade(tree.wood,lm);tree.leaves=tree.leaves.map(l=>shade(l,lm));
-  front=lit;g=T;seed=77;for(const q of glows)q();chooseFolk();lightMap=lm;
+  front=lit;const gl=mk(W,H);g=gl.getContext('2d');seed=77;for(const q of glows)q();chooseFolk();T.drawImage(gl,0,0);
+  // by day the same rooms are seen dimly through the glass
+  {const x=gl.getContext('2d');x.globalCompositeOperation='source-atop';x.fillStyle='rgba(58,70,90,.66)';x.fillRect(0,0,W,H);dayPaint.front.getContext('2d').drawImage(gl,0,0)}g=T;night.light=lm;lightMap=copyOf(lm);
   g.globalCompositeOperation='source-atop';for(const h of halos)pool(g,h[0],h[1],h[2]*1.5,'255,150,64',.34);pool(g,lamp.x,lamp.y+27,225,'255,154,74',.3);g.globalCompositeOperation='source-over';
-  base=mk(W,H);g=base.getContext('2d');g.drawImage(back,0,0);drawEye(g,0);g=base.getContext('2d');g.drawImage(front,0,0);for(const l of[tree.wood,...tree.leaves])g.drawImage(l,0,0);
-  g=lampFront.getContext('2d');g.globalCompositeOperation='source-in';g.drawImage(base,0,0);
-  cab=shape;g=cab.getContext('2d');g.globalCompositeOperation='source-in';g.drawImage(base,-cx,-cy);cab.x=cx;cab.y=cy;
+  base=mk(W,H);
+  night.lampMask=copyOf(lampFront);night.cabMask=copyOf(shape);cab=shape;cab.x=cx;cab.y=cy;
+  night.front=front;front=copyOf(front);night.wood=tree.wood;tree.wood=copyOf(tree.wood);night.leaves=tree.leaves;tree.leaves=tree.leaves.map(copyOf);skyC=mk(W,H);
+  stars=mk(W,sy);{const q=stars.getContext('2d');for(let i=0;i<W*.42;i++){const v=rnd(),y=rnd()**1.5*sy*.8;q.fillStyle=v<.12?'#f2f0e6':v<.4?'#a9b4d8':'#5f6c98';q.globalAlpha=1-y/sy*.8;q.fillRect(Math.floor(rnd()*W),Math.floor(y),1,1);}}
   // puddles decide where the road mirrors the street
   const rh=H-roadY-1;refl=mk(W,rh);wet=mk(W,rh);{const x=wet.getContext('2d'),d=x.createImageData(W,wet.height),n=noise(64,5),m2=noise(256,9);for(let j=0;j<wet.height;j++)for(let i=0;i<W;i++){const v=n(i*.012,j*.047)*.7+m2(i*.06,j*.23)*.3;d.data[(j*W+i)*4+3]=255*(.34+.62*Math.max(0,Math.min(1,(v-.38)/.22)))}x.putImageData(d,0,0)}
   valley=fogTile(320,120,[104,116,150],y=>Math.sin(y*Math.PI)**1.2,31,.4);mist=fogTile(320,120,[126,132,156],y=>Math.sin(y*Math.PI)**1.5,47,.42);
-  // out-of-focus branches close to us
-  drops=Array.from({length:Math.round(W*H/3300)},()=>({x:Math.random()*W*1.1,y:Math.random()*H,z:.35+Math.random()*.65}));draw(performance.now())}
+  valleyD=fogTile(320,120,[222,228,236],y=>Math.sin(y*Math.PI)**1.2,31,.4);mistD=fogTile(320,120,[232,236,241],y=>Math.sin(y*Math.PI)**1.5,47,.42);cloudT=[fogTile(300,140,[250,250,250],y=>Math.sin(y*Math.PI)**1.2,61,.47),fogTile(300,140,[104,114,130],y=>1-y*.75,71,.4)];
+  shown='';blend();
+  drops=Array.from({length:Math.round(W*H/3300*1.8)},()=>({x:Math.random()*W*1.1,y:Math.random()*H,z:.35+Math.random()*.65}));draw(performance.now())}
 
 function drift(G,t,x,y,w,h,a){x=((x%w)+w)%w;G.globalAlpha=a;for(let q=x-w;q<G.canvas.width;q+=w)G.drawImage(t,q,y,w,h)}
 function draw(t){const dt=calm.matches?0:Math.min(50,t-last)/1000;last=t;const m=calm.matches?20:t/1000;
-  out.globalAlpha=1;out.drawImage(back,0,0);
+  drift2(t);const{day,rain,snow,fog,wet:damp}=now,on=1-day;
+  out.globalAlpha=1;out.drawImage(skyC,0,0);
+  if(day>.02){const c=now.cloud;drift(out,cloudT[0],m*3.2*now.wind,sy*.04,W*1.25,sy*.62,day*Math.min(1,c*2.2)*(1-c*.55)*.95);if(c>.45)drift(out,cloudT[1],m*4.6*now.wind+300,-10,W*1.4,sy*.7,day*(c-.45)*.95);out.globalAlpha=1}
+  if(flash>0){out.globalAlpha=flash*.5;out.fillStyle='#c3cdf0';out.fillRect(0,0,W,sy+20);out.globalAlpha=1;flash=Math.max(0,flash-dt*1.6)}else if(now.thunder>.5&&!calm.matches){if(!nextFlash)nextFlash=m+6+Math.random()*10;if(m>nextFlash){nextFlash=m+22+Math.random()*45;flash=1;window.Sound?.thunder(1.5+Math.random()*4)}}
+  out.drawImage(back,0,0);
   twinkle(m);drawEye(out,m);drawFlag(m);
   // clock face, small in the distance. Always the device's own time
   {const{x,y,r}=clock,d=new Date,mi=d.getMinutes(),hr=d.getHours()%12+mi/60;g=out;disc(x,y,r,'#a5793f');disc(x,y,r-1,'#2a2430');disc(x,y,r-2,'#f3d290');disc(x,y,r-5,'#fff1cb');arc(x,y,r-5,0,6.283,'#b98f55');
@@ -440,28 +482,31 @@ function draw(t){const dt=calm.matches?0:Math.min(50,t-last)/1000;last=t;const m
     // red warning lights blink on the tall towers
     beacons.forEach((q,i)=>{const p=1.9+(i*.37)%1.3,u=(m/p+i*.618)%1,f=Math.sin(m*31+i*9)*Math.sin(m*17.3+i*5),v=calm.matches?1:u<.52?Math.min(1,u*9,(.52-u)*6)*(f>.55?.35:1):0;if(v>.12){out.globalAlpha=v;R(q[0],q[1],1,1,'#ff5a46');R(q[0]-1,q[1],3,1,'rgba(255,80,60,.35)');orb(out,q[0],q[1],10,'255,70,50',v*.7)}})}out.globalAlpha=1;
   // mist rolls through the valley, smoke leaves the chimneys
-  drift(out,valley,m*6,sy-120,W*.9,190,.42);drift(out,valley,-m*3.6+200,sy-62,W*.7,130,.7);
+  const thick=1+fog*1.1;for(const[tile,a]of[[valley,on],[valleyD,day*(.35+fog*.7)]])if(a>.01){drift(out,tile,m*6,sy-120,W*.9,190,Math.min(1,.38*thick*a));drift(out,tile,-m*3.6+200,sy-62,W*.7,130,Math.min(1,.62*thick*a))}
+  if(fog>.3){out.globalAlpha=(fog-.3)*.8;gradient(out,sy+20,[rgb(mix3([44,50,70],[196,202,208],day)),rgb(mix3([88,92,112],[214,218,221],day))]);out.fillRect(0,0,W,b)}
   for(const p of puffs)for(let i=0;i<9;i++){const q=(m*.085+i/9)%1;orb(out,p.x+q*105+Math.sin(q*7+m*.4)*7,p.y-q*93,6+q*31,'122,126,146',.3*(1-q)*Math.min(1,q*7))}
   out.globalAlpha=1;out.drawImage(front,0,0);drawFolk(m-born);neighbours(m);drawTree(m);
   // the wet road mirrors the street
   const X=refl.getContext('2d'),rh=refl.height;X.globalCompositeOperation='copy';X.fillStyle='rgba(0,0,0,0)';X.fillRect(0,0,1,1);X.globalCompositeOperation='source-over';
   for(let r=0;r<rh;r++){const from=roadY-10-r*2.7;if(from<0)break;const o=Math.round(Math.sin(r*.42+m*1.6)*1.7+Math.sin(r*.12-m*.9)*(1.4+r*.022));X.globalAlpha=(r%5===4?.42:.72)*(1-r/rh*.35);X.drawImage(base,0,from,W,1,o,r,W,1)}
   X.globalAlpha=.5;for(const[c,x,y]of mirrored){X.setTransform(1,0,0,-1/2.7,x+Math.round(Math.sin(m*1.6)),(roadY-10-y)/2.7);X.drawImage(c,0,0)}X.setTransform(1,0,0,1,0,0);
-  X.globalAlpha=1;X.globalCompositeOperation='destination-in';X.drawImage(wet,0,0);out.globalAlpha=.72;out.drawImage(refl,0,roadY+1);out.globalAlpha=1;
-  out.globalCompositeOperation='lighter';for(let i=0;i<3;i++){const q=[[lamp.x,.34,20],[cab.x+3,.3,13],[cab.x+272,.2,9]][i];for(let j=9;j<rh;j+=2){const w=q[2]*(.55+.45*Math.sin(j*.6+m*2.1+i))*(1-j/rh*.4);out.globalAlpha=q[1]*(1-j/rh)*(j%6?1:.4);out.fillStyle=i===2?'#c02a1c':i?'#cdb98c':'#e2812f';out.fillRect(Math.round(q[0]-w+Math.sin(j*.4+m)*2),roadY+j,Math.round(w*2),1)}}
+  X.globalAlpha=1;X.globalCompositeOperation='destination-in';X.drawImage(wet,0,0);out.globalAlpha=.72*Math.min(1,damp)*(1-.35*day);out.drawImage(refl,0,roadY+1);out.globalAlpha=1;
+  out.globalCompositeOperation='lighter';for(let i=0;i<3;i++){const q=[[lamp.x,.34,20],[cab.x+3,.3,13],[cab.x+272,.2,9]][i];for(let j=9;j<rh;j+=2){const w=q[2]*(.55+.45*Math.sin(j*.6+m*2.1+i))*(1-j/rh*.4);out.globalAlpha=q[1]*(1-j/rh)*(j%6?1:.4)*on*(.35+.65*Math.min(1,damp));out.fillStyle=i===2?'#c02a1c':i?'#cdb98c':'#e2812f';out.fillRect(Math.round(q[0]-w+Math.sin(j*.4+m)*2),roadY+j,Math.round(w*2),1)}}
   out.globalCompositeOperation='source-over';out.globalAlpha=1;out.drawImage(cab,cab.x,cab.y);
-  // drizzle, brighter where it falls through lamplight
-  for(const p of drops){p.y+=(285+p.z*375)*dt;p.x-=(33+p.z*42)*dt;const floor=roadY-42+p.z*(H-roadY+36);
+  // rain or snow, brighter where it falls through lamplight. How much depends on the weather
+  const many=drops.length/1.8,wetN=Math.round(many*Math.min(1.8,rain)),snowN=Math.round(many*Math.min(1.8,.5+snow)),white=mix('#a5b3d2','#eef2f8',day);
+  for(let i=0;i<snowN;i++){const p=drops[i];p.y+=(24+p.z*34)*dt;p.x-=(9*now.wind+Math.sin(m*.9+i)*9)*dt;if(p.y>roadY-42+p.z*(H-roadY+36)){p.y=-6;p.x=Math.random()*W*1.12}const n=Math.max(0,1-Math.hypot(p.x-lamp.x,(p.y-lamp.y-27)*.8)/200)*on,s=p.z>.88?3:p.z>.58?2:1;out.globalAlpha=Math.min(1,.5+p.z*.5+n*.4);out.fillStyle=n>.08?'#ffe6c2':mix('#c3cde6','#ffffff',day);out.fillRect(Math.round(p.x),Math.round(p.y),s,s)}
+  for(let i=0;i<wetN;i++){const p=drops[i];p.y+=(285+p.z*375)*dt;p.x-=(33+p.z*42)*now.wind*dt;const floor=roadY-42+p.z*(H-roadY+36);
     if(p.y>floor){if(p.z>.55&&splash.length<70)splash.push({x:p.x,y:floor,a:0});p.y=-10-Math.random()*50;p.x=Math.random()*W*1.12}
-    const n=Math.max(0,1-Math.hypot(p.x-lamp.x,(p.y-lamp.y-27)*.8)/200),l=Math.round(4+p.z*8),x=Math.round(p.x),y=Math.round(p.y);out.globalAlpha=.07+p.z*.17+n*.5;out.fillStyle=n>.08?'#ffd49a':'#a5b3d2';out.fillRect(x,y,1,l);out.fillRect(x+1,y-l,1,l)}
+    const n=Math.max(0,1-Math.hypot(p.x-lamp.x,(p.y-lamp.y-27)*.8)/200)*on,l=Math.round(4+p.z*8),x=Math.round(p.x),y=Math.round(p.y);out.globalAlpha=.07+p.z*.17+n*.5+day*.2;out.fillStyle=n>.08?'#ffd49a':white;out.fillRect(x,y,1,l);out.fillRect(x+1,y-l,1,l)}
   out.fillStyle='#b9c3dc';splash=splash.filter(s=>(s.a+=dt*5)<1);for(const s of splash){out.globalAlpha=.5*(1-s.a);const q=Math.round(1+s.a*6),x=Math.round(s.x),y=Math.round(s.y);out.fillRect(x-q,y,2,1);out.fillRect(x+q-1,y,2,1);if(s.a<.35)out.fillRect(x,y-1,1,2)}
   out.globalAlpha=1;
   // soft light and fog, over the pixels
   if(odd++%2&&!calm.matches)return;const q=1/4,aw=air.width;A.setTransform(1,0,0,1,0,0);A.globalAlpha=1;A.clearRect(0,0,aw,air.height);
-  drift(A,mist,m*2.6,(roadY-157)*q,aw*1.1,225*q,.3);drift(A,mist,-m*1.5+90,(roadY-60)*q,aw*.8,165*q,.17);A.globalAlpha=.9;A.globalCompositeOperation='destination-out';A.drawImage(treeMask,0,0);A.globalCompositeOperation='source-over';A.globalAlpha=1;
-  const br=1+Math.sin(m*1.3)*.03+Math.sin(m*6.7)*.012;orb(A,lamp.x*q,(lamp.y+27)*q,300*q,'255,158,82',.46*br);orb(A,lamp.x*q,(lamp.y+27)*q,86*q,'255,206,140',.5*br);
-  A.save();A.globalCompositeOperation='lighter';A.beginPath();A.moveTo((lamp.x-12)*q,(lamp.y+45)*q);A.lineTo((lamp.x+13)*q,(lamp.y+45)*q);A.lineTo((lamp.x+157)*q,(roadY+21)*q);A.lineTo((lamp.x-157)*q,(roadY+21)*q);A.closePath();A.clip();orb(A,lamp.x*q,(lamp.y+45)*q,345*q,'255,150,78',.13);A.restore();
-  for(const h of halos)orb(A,h[0]*q,h[1]*q,h[2]*q,'255,160,84',h[3]);orb(A,(cab.x+6)*q,(cab.y+80)*q,63*q,'255,238,196',.6);orb(A,(cab.x-60)*q,(cab.y+90)*q,142*q,'255,232,180',.2,.4);orb(A,(cab.x+145)*q,(cab.y+6)*q,44*q,'255,164,70',.42);orb(A,(cab.x+272)*q,(cab.y+79)*q,30*q,'255,60,40',.4);orb(A,clock.x*q,clock.y*q,34*q,'255,206,140',.26)}
+  for(const[tile,a]of[[mist,on],[mistD,day*(.12+fog*.7)]])if(a>.01){drift(A,tile,m*2.6,(roadY-157)*q,aw*1.1,225*q,Math.min(.8,.3*thick*a*(.5+.5*Math.min(1,damp+fog))));drift(A,tile,-m*1.5+90,(roadY-60)*q,aw*.8,165*q,Math.min(.6,.17*thick*a))}A.globalAlpha=.9;A.globalCompositeOperation='destination-out';A.drawImage(treeMask,0,0);A.globalCompositeOperation='source-over';A.globalAlpha=1;
+  if(on<.02)return;const br=on*(1+Math.sin(m*1.3)*.03+Math.sin(m*6.7)*.012);orb(A,lamp.x*q,(lamp.y+27)*q,300*q,'255,158,82',.46*br);orb(A,lamp.x*q,(lamp.y+27)*q,86*q,'255,206,140',.5*br);
+  A.save();A.globalCompositeOperation='lighter';A.beginPath();A.moveTo((lamp.x-12)*q,(lamp.y+45)*q);A.lineTo((lamp.x+13)*q,(lamp.y+45)*q);A.lineTo((lamp.x+157)*q,(roadY+21)*q);A.lineTo((lamp.x-157)*q,(roadY+21)*q);A.closePath();A.clip();orb(A,lamp.x*q,(lamp.y+45)*q,345*q,'255,150,78',.13*on);A.restore();
+  for(const h of halos)orb(A,h[0]*q,h[1]*q,h[2]*q,'255,160,84',h[3]*on);orb(A,(cab.x+6)*q,(cab.y+80)*q,63*q,'255,238,196',.6*on);orb(A,(cab.x-60)*q,(cab.y+90)*q,142*q,'255,232,180',.2*on,.4);orb(A,(cab.x+145)*q,(cab.y+6)*q,44*q,'255,164,70',.42*on);orb(A,(cab.x+272)*q,(cab.y+79)*q,30*q,'255,60,40',.4*on);orb(A,clock.x*q,clock.y*q,34*q,'255,206,140',.26*on)}
 // on a slower device, draw every other frame so it stays steady
 let avg=16,prev=0,skip=0;
 const loop=t=>{raf=0;if(!running)return;if(prev&&t-prev<200)avg+=(t-prev-avg)*.05;prev=t;if(avg>24)skip=1;if(!skip||(loop.n=!loop.n)){draw(t);soften()}if(!calm.matches)raf=requestAnimationFrame(loop);else setTimeout(()=>play(running),15000)};
@@ -469,6 +514,6 @@ function play(on){running=on;if(on&&!raf){last=performance.now();raf=requestAnim
 let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{build();soften()},120)});
 build();play(true);
 // the app screen sits on a soft, live copy of the street. Half size, smoothed twice: cheap enough for every frame
-let soft=null;function soften(){if(!soft)return;const w=Math.round(W/2),h=Math.round(H/2);if(soft.width!==w||soft.height!==h){soft.width=w;soft.height=h}soft.style.width=cv.style.width;soft.style.height=cv.style.height;soft.style.left=cv.style.left;const G=soft.getContext('2d');G.imageSmoothingEnabled=true;G.globalAlpha=1;G.drawImage(cv,0,0,w,h);G.drawImage(air,0,0,w,h);G.globalAlpha=.5;G.drawImage(soft,1,1);G.drawImage(soft,-1,0);G.globalAlpha=.1;G.fillStyle='#060818';G.fillRect(0,0,w,h);G.globalAlpha=1}
-window.Scene={behind(c){soft=c;soften()}};
+let soft=null;function soften(){if(!soft)return;const w=Math.round(W/2),h=Math.round(H/2);if(soft.width!==w||soft.height!==h){soft.width=w;soft.height=h}soft.style.width=cv.style.width;soft.style.height=cv.style.height;soft.style.left=cv.style.left;const G=soft.getContext('2d');G.imageSmoothingEnabled=true;G.globalAlpha=1;G.drawImage(cv,0,0,w,h);G.drawImage(air,0,0,w,h);G.globalAlpha=.5;G.drawImage(soft,1,1);G.drawImage(soft,-1,0);G.globalAlpha=.1+.5*now.day;G.fillStyle='#060818';G.fillRect(0,0,w,h);G.globalAlpha=1}
+window.Scene={sky:setSky,behind(c){soft=c;soften()}};
 }

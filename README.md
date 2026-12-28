@@ -5,6 +5,7 @@ A pixel art daily planner and habit tracker, set on a rainy London street at nig
 Open `index.html` in a browser. There is nothing to install or build.
 
 - `scene.js` draws the street and skyline
+- `weather.js` works out London's daylight and fetches its weather
 - `sound.js` makes every sound
 - `app.js` runs the calendar, goals and habits
 - `store.js` saves your plans on the device

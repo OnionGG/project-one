@@ -51,14 +51,18 @@ const strum=(t,notes,v)=>notes.forEach((n,i)=>string(t+i*.028,hz(n),v,4));
 const A7=[45,57,61,64,67],HOME=[38,50,57,62,66,74];
 function car(t){const s=ac.createBufferSource(),b=ac.createBiquadFilter(),a=ac.createGain(),p=ac.createStereoPanner?.(),l=rand(6,9),dir=Math.random()<.5?-1:1;s.buffer=noise;s.loop=true;b.type='bandpass';b.Q.value=.7;b.frequency.setValueAtTime(260,t);b.frequency.linearRampToValueAtTime(620,t+l*.5);b.frequency.linearRampToValueAtTime(220,t+l);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(rand(.05,.09),t+l*.5);a.gain.exponentialRampToValueAtTime(.0001,t+l);
   s.connect(b).connect(a);if(p){p.pan.setValueAtTime(-.8*dir,t);p.pan.linearRampToValueAtTime(.8*dir,t+l);a.connect(p).connect(street.out)}else a.connect(street.out);s.start(t);s.stop(t+l+.1)}
-function begin(t){if(street)return;const o=ac.createGain();o.gain.setValueAtTime(0,t);o.gain.linearRampToValueAtTime(1,t+1.6);o.connect(outside);const nodes=[];street={out:o,nodes,next:t+rand(4,9)};
+// the street follows the weather: no rain outside, no rain sound. Wind lifts the low hum
+let sky={rain:1,wind:20};const rainy=()=>sky.rain?Math.min(1.35,.35+.65*Math.sqrt(sky.rain)*1):0,breeze=()=>Math.max(.75,Math.min(1.35,.8+sky.wind/100));
+function begin(t){if(street)return;const o=ac.createGain();o.gain.setValueAtTime(0,t);o.gain.linearRampToValueAtTime(1,t+1.6);o.connect(outside);const nodes=[];const mine_=street={out:o,nodes,next:t+rand(4,9)};
   const loop=(buf,v,rate=1)=>{const s=ac.createBufferSource(),a=ac.createGain();s.buffer=buf;s.loop=true;s.playbackRate.value=rate;a.gain.value=v;s.connect(a);s.start(ac.currentTime,Math.random()*buf.duration);nodes.push(s);return a};
   // far-off city hum: rain and wind over the rooftops
-  const hum=loop(noise,.23,.5),low=ac.createBiquadFilter();low.type='lowpass';low.frequency.value=170;low.Q.value=.3;hum.connect(low).connect(o);const lfo=ac.createOscillator(),d=ac.createGain();lfo.frequency.value=.07;d.gain.value=.08;lfo.connect(d).connect(hum.gain);lfo.start(t);nodes.push(lfo);
+  const hum=loop(noise,.23,.5),low=ac.createBiquadFilter();low.type='lowpass';low.frequency.value=170;low.Q.value=.3;const air=mine_.hum=ac.createGain();air.gain.value=breeze();hum.connect(low).connect(air).connect(o);const lfo=ac.createOscillator(),d=ac.createGain();lfo.frequency.value=.07;d.gain.value=.08;lfo.connect(d).connect(hum.gain);lfo.start(t);nodes.push(lfo);
   // the drops, close and far, over their bed. Wait a moment if they are not ready, so opening the app never stutters
-  const mine=street,rain=()=>{if(street!==mine)return;const a=prepare();loop(sheet(a.near),.2).connect(o);loop(sheet(a.far),.13,.94).connect(o);loop(sheet(a.bed),.075).connect(o)};art?rain():setTimeout(rain,900);
+  const mine=street,rain=()=>{if(street!==mine)return;const a=prepare();const wet=mine.rain=ac.createGain();wet.gain.value=rainy();wet.connect(o);loop(sheet(a.near),.2).connect(wet);loop(sheet(a.far),.13,.94).connect(wet);loop(sheet(a.bed),.075).connect(wet)};art?rain():setTimeout(rain,900);
   street.timer=setInterval(()=>{if(ac.state!=='running')return;const n=ac.currentTime;if(n>street.next){car(n);street.next=n+rand(14,32)}},250)}
 window.Sound={
+  weather(w){sky=w;if(!street||!ac)return;street.rain?.gain.setTargetAtTime(rainy(),ac.currentTime,1.6);street.hum?.gain.setTargetAtTime(breeze(),ac.currentTime,1.6)},
+  thunder(wait){if(!street||!ac||ac.state!=='running')return;const t=ac.currentTime+wait,s=ac.createBufferSource(),f=ac.createBiquadFilter(),a=ac.createGain();s.buffer=noise;s.loop=true;s.playbackRate.value=.6;f.type='lowpass';f.frequency.setValueAtTime(190,t);f.frequency.linearRampToValueAtTime(70,t+5);a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(.42,t+.35);a.gain.linearRampToValueAtTime(.2,t+1.1);a.gain.linearRampToValueAtTime(.32,t+1.7);a.gain.setTargetAtTime(0,t+1.8,1.3);s.connect(f).connect(a).connect(street.out);s.start(t);s.stop(t+8)},
   thock(){play(t=>thock(t,semi(pick(8)),rand(.62,.74)))}, // eight pitches, a semitone apart
   deep(){play(t=>thock(t,semi(pick(8)-9),rand(.95,1.1)))},
   scribble(){play(t=>{const a=prepare().pencils,s=ac.createBufferSource(),v=ac.createGain();s.buffer=sheet(a[pick(a.length)]);s.playbackRate.value=semi(pick(4));v.gain.value=rand(.3,.38);s.connect(v).connect(master);s.start(t)})}, // four pitches, a semitone apart

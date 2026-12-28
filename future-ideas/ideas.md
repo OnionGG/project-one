@@ -1,9 +1,8 @@
 # Project One: future ideas
 
 ## The street
-- Real weather: sync the weather in the scene to the real weather
-- Real time of day: sync the scene's time of day to the real time
-- Real house lights: sync the lights in the street houses to the real time of day
+- Weather extras: snow settling on roofs and pavement, umbrellas, people dressed for the weather
+- Real house lights: turn the lights in the street houses on and off to suit the real time of day. For now they only look dimmer in daylight
 - Leaf art: the tree leaves look more like a fluid drawing than pixel art. Look into why, and consider matching them to the ivy on number 51 (`foliage()` in `plane()`, and the ivy at the end of `house()`, both in `scene.js`)
 - Seasons: the plane tree is its own piece (`plane()` in `scene.js`) and takes its leaf colours and thickness as settings, so it can bud, go green, turn gold, go bare and carry snow, and carry on swaying in the wind
 - Cars driving past
@@ -19,6 +18,7 @@
 - Fix whatever annoys us in other habit apps (to discuss)
 
 ## Before publishing
+- Weather data: Open-Meteo is free for non-commercial use only. If the app is sold, take a paid plan or switch service
 - First time and returning users: review what someone sees the first time they open the app compared with when they've used it for several days in a row
 
 ## Last: the two builds
