@@ -4,7 +4,7 @@
 {
 const $c=i=>document.getElementById(i),cv=$c('scene'),out=cv.getContext('2d'),air=$c('air'),A=air.getContext('2d');
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
-let W,H,g,seed=1,back,front,base,roadY,b,sy,lights=[],glows=[],halos=[],stacks=[],drops=[],splash=[],puffs=[],beacons=[],blocks=[],air0,skyPx,eye,flag,flagC,doors=[],folk=[],lightMap,lampFront,clock,lamp,cab,tree,treeMask,refl,wet,valley,mist,grainT,running=true,last=0,raf=0,odd=0;
+let X0=0,X1,tall=false,W,H,g,seed=1,back,front,base,roadY,b,sy,lights=[],glows=[],halos=[],stacks=[],drops=[],splash=[],puffs=[],beacons=[],blocks=[],air0,skyPx,eye,flag,flagC,doors=[],folk=[],lightMap,lampFront,clock,lamp,cab,tree,treeMask,refl,wet,valley,mist,grainT,running=true,last=0,raf=0,odd=0;
 const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,ri=(p,q)=>p+Math.floor(rnd()*(q-p+1)),m=v=>Math.round(v*1.5);
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
 const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))};
@@ -68,7 +68,7 @@ function skyline(){beacons.length=0;blocks.length=0;
     for(let j=0;j<9;j++)R(x-gw(j/gh),sy-gh+j,gw(j/gh)*2+1,1,mix('#c7d3ea','#4a5a7a',j/9));beacons.push([x,sy-gh-2]);
     x=at(.234);const wh=156,ww=t=>25+(1-t)**1.6*9;tower(x,wh,(t,j)=>{const w=ww(t),c=j<8?(8-j)*.9:0;return[-w+c,w-c*.4]},{lit:.36,split:.7,rib:5,l:'#3c4a69'});for(let i=-30;i<31;i++)R(x+i,sy-wh+4+Math.round((i/30)**2*4),1,2,rnd()<.8?'#ffd9a0':'#c99a62');for(let j=16;j<wh;j+=1){const w=ww(j/wh);for(const k of[-.6,-.2,.2])R(x+w*k,sy-wh+j,1,1,'#6c7b9c')}});
   // the Shard behind St Paul's, the Eye, the BT Tower
-  sheet(.1,.5,()=>{let x=at(.301);const h=306;tower(x,h,(t,j)=>[-2-t*33,3+t*35],{lit:.22,split:.56,step:4,l:'#42536f',r:'#24304a',warm:.55});
+  sheet(.1,.5,()=>{let x=at(tall?.326:.301);const h=306;tower(x,h,(t,j)=>[-2-t*33,3+t*35],{lit:.22,split:.56,step:4,l:'#42536f',r:'#24304a',warm:.55});
     for(const k of[-.55,-.1,.42])line(x+k*4,sy-h+14,x+k*62,sy,'#6b7c9e');for(let j=0;j<30;j++){const w=2+j*.115;R(x-w,sy-h-6+j,w*.8,1,mix('#e8f0ff','#5b6c8e',j/30));R(x+1,sy-h-(j<4?0:2)+j,w,1,mix('#cbd9f2','#4a5a7a',j/30))}line(x-3,sy-h-10,x-4,sy-h+8,'#dfe9ff');line(x+3,sy-h-4,x+4,sy-h+10,'#dfe9ff');pool(g,x,sy-h+8,34,'190,212,255',.4);beacons.push([x-3,sy-h-12])});
   vert(g,sy-60,sy+30,FOG);
   // everything from here on stands in front of the Eye
@@ -178,17 +178,17 @@ function park(half,gx){
   for(let i=-50;i<=50;i++){const y=b-141-Math.sqrt(1-(i/50.5)**2)*30;R(gx+i,y,1,4,K);R(gx+i,y,1,1,KL);if(i%8===0)R(gx+i,y,2,b-138-y,K)}R(gx-50,b-141,101,4,K);R(gx-50,b-141,101,1,KL);for(const s of[-1,1]){arc(gx+s*24,b-151,8,0,7.6,K,2,2);arc(gx+s*9,b-158,6,0,6.283,K,2);arc(gx+s*24,b-152,8,3,5,KL)}
   disc(gx,b-176,4,'#8c6530');R(gx-1,b-179,2,3,'#f0ca7c');R(gx,b-184,1,5,'#d2a452')}
 // the London plane on the pavement. Its own piece, so its leaves can change with the seasons later
-function plane(x,y1,leaves=LEAF,thick=.75){seed=2024;const c=['#5a5143','#a08a6c','#3a342f'],boughs=[],y0=Math.round(H*.4),o=mk(W,H),G=g,half=y=>{const t=(y-y0)/(y1-y0);return 19+t*4+(t>.78?((t-.78)/.22)**2.4*17:0)};
+function plane(x,y1,leaves=LEAF,thick=.75,big=1){seed=2024;const c=['#5a5143','#a08a6c','#3a342f'],boughs=[],y0=Math.round(H*.4),o=mk(W,H),G=g,half=y=>{const t=(y-y0)/(y1-y0);return 19+t*4+(t>.78?((t-.78)/.22)**2.4*17:0)};
   for(let j=-9;j<=9;j++){const w=Math.sqrt(1-(j/9.6)**2)*62;R(x-w-3,y1+j,w*2+6,1,j>0?'#a5a2a6':'#55535c');R(x-w,y1+j,w*2,1,'#2a231f')}
   for(let i=0;i<260;i++){const a=rnd()*6.283,d=Math.sqrt(rnd());R(x+Math.cos(a)*d*58,y1+Math.sin(a)*d*8,ri(1,2),1,rnd()<.2?'#8a6236':rnd()<.5?'#3d332c':'#1a1614')}
-  g=o.getContext('2d');for(const[a,l,t,q,h]of[[-2.35,84,17,-9,20],[-1.85,104,20,-5,10],[-1.36,106,22,4,8],[-.98,82,18,8,16]]){const tips=[];boughs.push(tips);branch(x+q,y0+h,a,l,t,5,tips,c)}
+  g=o.getContext('2d');for(const[a,l,t,q,h]of[[-2.35,84,17,-9,20],[-1.85,104,20,-5,10],[-1.36,106,22,4,8],[-.98,82,18,8,16]]){const tips=[];boughs.push(tips);branch(x+q,y0+h,a,l*big,t,5,tips,c)}
   for(let y=y0+4;y<y1+6;y++){const f=Math.max(0,y-y1+1)/7,w=half(Math.min(y,y1))*Math.min(1,.72+(y-y0)/90)*Math.sqrt(1-f*f),e=(rnd()-.5)*1.2;R(x-w+e,y,w*2,1,c[0]);R(x+w-1+e,y,1,1,c[1])}
   for(let k=0;k<3;k++)poly([[x-13+k*9,y0+44],[x-11+k*9,y0+6],[x-8+k*9,y0+44]],'#322d2a');
   // flaking bark over trunk and boughs alike
   const n=noise(64,21),e=noise(64,33),v0=mk(W,y1+6),D=v0.getContext('2d'),I=D.createImageData(W,y1+6),P={a:[104,98,78],b:[139,130,102],k:[34,30,30]};
   for(let y=0;y<y1+6;y++)for(let X=0;X<Math.min(W,x+260);X++){const v=n(X*.11+20,y*.05)*.65+e(X*.3+40,y*.16)*.35,p=v>.72?P.b:v>.57?P.a:v>.545?P.k:0;if(p){const q=(y*W+X)*4;I.data[q]=p[0];I.data[q+1]=p[1];I.data[q+2]=p[2];I.data[q+3]=y<y0?170:235}}
   D.putImageData(I,0,0);g.globalCompositeOperation='source-atop';g.drawImage(v0,0,0);for(let j=0;j<90;j++){g.globalAlpha=j/90;horiz(g,x-34,x+30,['rgba(14,14,22,.72)','rgba(14,14,22,.3)','rgba(14,14,22,0)','rgba(255,220,170,.12)'],y0-10+j,1);}g.globalAlpha=1;horiz(g,x-34,x+30,['rgba(14,14,22,.72)','rgba(14,14,22,.3)','rgba(14,14,22,0)','rgba(255,220,170,.12)'],y0+80,y1-y0);g.globalCompositeOperation='source-over';g=G;treeMask=mk(W/4,H/4);treeMask.getContext('2d').drawImage(o,0,0,W/4,H/4);
-  tree={wood:o,y0,y1,leaves:boughs.map(tips=>{const l=mk(Math.min(W,x+380),y1);g=l.getContext('2d');foliage(tips,15,leaves,thick);return l})};g=G;lights.push([x+30,y0-40,210,'150,150,130',.55],[x+16,y1-90,120,'255,176,110',.42])}
+  tree={wood:o,y0,y1,leaves:boughs.map(tips=>{const l=mk(Math.min(W,x+Math.round(380*big)),y1);g=l.getContext('2d');foliage(tips,15,leaves,thick);return l})};g=G;lights.push([x+30,y0-40,210,'150,150,130',.55],[x+16,y1-90,120,'255,176,110',.42])}
 function shade(l,lm){const o=mk(l.width,l.height),x=o.getContext('2d');x.drawImage(l,0,0);x.globalCompositeOperation='multiply';x.drawImage(lm,0,0);x.globalCompositeOperation='destination-in';x.drawImage(l,0,0);return o}
 // wind: gusts bend the tree more the higher up you go, each bough in its own time. Whole pixels only, so it stays crisp
 function wind(m){return Math.sin(m*.62)*.55+Math.sin(m*1.07+1.3)*.3+Math.sin(m*.23+.6)*.5}
@@ -299,7 +299,7 @@ const born=performance.now()/1000,WALK=300,FIRST=10;
 let walks=0;try{walks=+localStorage.getItem('project-one-walks')||0}catch{}
 let counted=-1;
 // five people indoors: about 15 seconds at the window, 45 away, each on their own clock
-function chooseFolk(){const inside=folk.filter(f=>f.x+f.w<W-2),them=inside.filter(f=>f.person),rest=inside.filter(f=>!f.person&&f.h>40);while(them.length<5&&rest.length){let best=0,far=-1;rest.forEach((f,i)=>{const d=Math.min(999,...them.map(q=>Math.hypot(q.x-f.x,q.y-f.y)));if(d>far){far=d;best=i}});them.push(...rest.splice(best,1))}
+function chooseFolk(){const inside=folk.filter(f=>f.x>X0+2&&f.x+f.w<X1-2),them=inside.filter(f=>f.person),rest=inside.filter(f=>!f.person&&f.h>40);while(them.length<5&&rest.length){let best=0,far=-1;rest.forEach((f,i)=>{const d=Math.min(999,...them.map(q=>Math.hypot(q.x-f.x,q.y-f.y)));if(d>far){far=d;best=i}});them.push(...rest.splice(best,1))}
   folk=them.slice(0,5).sort((p,q)=>p.x-q.x).map((f,i)=>({...f,who:i,off:[2,38,14,50,26][i],sheet:mk(f.w,f.h)}))}
 function drawFolk(T){for(const f of folk){const u=calm.matches?7:(((T+f.off)%60)+60)%60;if(u>15.5)continue;const{w,h,who,sheet:o}=f,dir=who%2?-1:1,s=Math.max(5,Math.round(w*.23)),hr=Math.max(3,Math.round(w*.13));
   // in from one side, a wander, a pause, then away
@@ -363,10 +363,10 @@ let mirrored=[];
 function shadow(x,y,w){out.globalAlpha=.4;out.fillStyle='#07090f';for(let j=-2;j<=2;j++){const q=Math.round(w*Math.sqrt(1-(j/2.6)**2));out.fillRect(Math.round(x)-q,Math.round(y)+j,q*2,1)}out.globalAlpha=1}
 function smoke(x,y,m,n,a){for(let i=0;i<n;i++){const q=(m*.22+i/n)%1;orb(out,x+Math.sin(q*6+m*.8+i)*4*q+q*7,y-q*34,1.5+q*8,'190,194,210',a*(1-q)*Math.min(1,q*8))}}
 function neighbours(m){mirrored=[];if(calm.matches||doors.length<3)return;const T=m-born-FIRST;if(T<0)return;
-  const n=Math.floor(T/WALK),s=T-n*WALK,[A,,B]=doors,ground=b+14,step=b-37,v=Math.max(30,(A.x+45)/24);
+  const n=Math.floor(T/WALK),s=T-n*WALK,[A,,B]=doors,ground=b+14,step=b-37,v=Math.max(30,(A.x-X0+45)/24);
   if(counted!==n){counted=n;try{localStorage.setItem('project-one-walks',walks+n+1)}catch{}}
   // every third walk is timed so the two of them meet. Kept on a plain count
-  const chat=(walks+n)%3===2,gone=6+(A.x+45)/v,back=gone+90,spot=B.x+38,meet=back+Math.max(0,W+45-spot)/v,on=meet+(chat?20:0),home=on+(spot-A.x)/v,q=s-(chat?meet-36:40),stub=chat?82:64;
+  const chat=(walks+n)%3===2,gone=6+(A.x-X0+45)/v,back=gone+90,spot=B.x+38,meet=back+Math.max(0,X1+45-spot)/v,on=meet+(chat?20:0),home=on+(spot-A.x)/v,q=s-(chat?meet-36:40),stub=chat?82:64;
   const doorA=Math.max(ease(ramp(s,0,1.1))*(1-ease(ramp(s,4,5.2))),ease(ramp(s,home+2.4,home+3.6))*(1-ease(ramp(s,home+5.8,home+7)))),doorB=Math.max(ease(ramp(q,0,1.1))*(1-ease(ramp(q,3.4,4.6))),ease(ramp(q,stub+1.2,stub+2.2))*(1-ease(ramp(q,stub+4.4,stub+5.6))));
   // number 51
   if(q>0&&q<stub+5.6){drawDoor(B,doorB,0);const leaving=ramp(q,1.4,3.8),going=ramp(q,stub+.6,stub+3.2),f=going>0?1-going:leaving,x=B.x+9*f,y=step+23*f,moving=(leaving>0&&leaving<1)||(going>0&&going<1),out_=q>=3.8&&q<stub+.6;
@@ -378,7 +378,7 @@ function neighbours(m){mirrored=[];if(calm.matches||doors.length<3)return;const 
   const outbound=s<gone,inbound=s>=back&&s<home+7;if(outbound||inbound){let x=A.x,y=step,view='front',d=-1,ph=0,still=false,talk=0,sit=false;
     if(s<6){const f=ramp(s,1.7,5.4);y=step+(ground-step)*f;ph=f*15;still=f<=0||f>=1}
     else if(outbound){x=A.x-(s-6)*v;y=ground;view='side';ph=(s-6)*v*.21}
-    else if(s<meet){x=W+45-(s-back)*v;y=ground;view='side';ph=(s-back)*v*.21}
+    else if(s<meet){x=X1+45-(s-back)*v;y=ground;view='side';ph=(s-back)*v*.21}
     else if(s<on){x=spot;y=ground;view='side';still=true;sit=s>meet+1&&s<on-1;const turn=Math.floor((s-meet)/3.4)%2;talk=turn?.5+.5*Math.sin(s*3.1):s<meet+1.6?ramp(s,meet,meet+.5):0}
     else if(s<home){x=spot-(s-on)*v;y=ground;view='side';ph=(s-on)*v*.21}
     else{const f=ramp(s,home+.3,home+4.4);y=ground+(step-ground)*f;view='back';ph=f*15;still=f<=0||f>=1}
@@ -392,10 +392,12 @@ function neighbours(m){mirrored=[];if(calm.matches||doors.length<3)return;const 
 
 /* ---------- put it together ---------- */
 function build(){
-  const dpr=Math.min(devicePixelRatio||1,3),pw=Math.max(1,innerWidth*dpr),ph=Math.max(1,innerHeight*dpr),kr=Math.max(1,Math.round(ph/820)),fits=ph/kr>=735&&ph/kr<=905,k=Math.min(fits?kr:ph/820,pw/1060),f=1;
-  W=Math.ceil(pw/k);H=Math.ceil(ph/k);const cw=W*k*f/dpr+'px',ch=H*k*f/dpr+'px';
-  cv.width=W;cv.height=H;air.width=Math.ceil(W/4);air.height=Math.ceil(H/4);for(const c of[cv,air]){c.style.width=cw;c.style.height=ch}cv.style.imageRendering=k<1.9&&k!==1?'auto':'';
-  seed=90210;lights=[];glows=[];halos=[];stacks=[];puffs=[];folk=[];doors=[];splash=[];roadY=Math.round(H*.8);b=roadY-48;sy=b-66;
+  // a phone held upright gets its own framing: the same street, closer in. The canvas is wider than the screen and X0 to X1 is the part you see
+  tall=innerWidth/innerHeight<.62;const SEEN=720,hwTall=180;
+  const dpr=Math.min(devicePixelRatio||1,3),pw=Math.max(1,innerWidth*dpr),ph=Math.max(1,innerHeight*dpr),kr=Math.max(1,Math.round(ph/820)),fits=ph/kr>=735&&ph/kr<=905,k=tall?pw/SEEN:Math.min(fits?kr:ph/820,pw/1060),f=1;
+  W=tall?1060:Math.ceil(pw/k);X0=tall?Math.round(530+hwTall*2.235+60-SEEN):0;X1=tall?X0+SEEN:W;H=Math.ceil(ph/k);const cw=W*k*f/dpr+'px',ch=H*k*f/dpr+'px';
+  cv.width=W;cv.height=H;air.width=Math.ceil(W/4);air.height=Math.ceil(H/4);for(const c of[cv,air]){c.style.width=cw;c.style.height=ch;c.style.left=-X0*k/dpr+'px'}cv.style.imageRendering=k<1.9&&k!==1?'auto':'';
+  seed=90210;lights=[];glows=[];halos=[];stacks=[];puffs=[];folk=[];doors=[];splash=[];roadY=Math.round(H*(tall?.83:.8));b=roadY-48;sy=b-66;
   const half=Math.round(W/2),gx=Math.round(W*.192),cx=Math.round(W*.635),cy=roadY-70;
   back=mk(W,H);g=back.getContext('2d');sky();skyline();
   front=mk(W,H);g=front.getContext('2d');park(half,gx);
@@ -404,10 +406,10 @@ function build(){
   for(let i=0;i<60;i++){const x=rnd()*W,y=b+4+rnd()*34;R(x,y,3,1,rnd()<.5?'#8a6236':'#5d4a30');R(x+1,y-1,1,1,'#a67c42')}// fallen leaves
   R(0,roadY-9,W,3,'#aaa6a8');R(0,roadY-9,W,1,'#d8d3d0');R(0,roadY-6,W,7,'#54545f');R(0,roadY,W,1,'#2a2b35');for(let x=0;x<W;x+=70){R(x,roadY-9,1,9,'#34343f');R(x+1,roadY-9,1,3,'#d8d3d0')}
   R(0,roadY+1,W,H,'#343843');grain(0,roadY+1,W,H-roadY,.8);for(let i=0;i<W*22;i++)R(rnd()*W,roadY+2+rnd()*(H-roadY),1,1,rnd()<.45?'#4a4e5b':'#262932');for(const v of[12,18]){R(0,roadY+v,W,2,'#a5843f');for(let i=0;i<W*.5;i++)R(rnd()*W,roadY+v+ri(0,1),ri(1,3),1,'#5f5134')}
-  plane(Math.round(W*.062),b+20);
+  tall?plane(X0+20,b+20,LEAF,.75,1.75):plane(Math.round(W*.062),b+20);
   {const X=Math.round(W*.3);R(X,roadY+3,34,8,'#1a1c25');for(let i=0;i<34;i+=4)R(X+i,roadY+3,2,8,'#5a5e6c')}// drain
   {const y=roadY+(H-roadY)*.77;for(let x=-30;x<W;x+=132){poly([[x,y],[x+72,y],[x+75,y+6],[x-2,y+6]],'#8f9097');for(let i=0;i<30;i++)R(x+rnd()*72,y+rnd()*6,ri(1,3),1,'#4b4e59')}}
-  const hw=(W-half)/2.55;for(let i=0;i<3;i++)house(half+i*hw,hw+1,ST[i],i);for(const s of stacks)s();
+  const hw=tall?hwTall:(W-half)/2.55;for(let i=0;i<3;i++)house(half+i*hw,hw+1,ST[i],i);for(const s of stacks)s();
   vert(g,b,b+7,['rgba(0,0,0,.45)','rgba(0,0,0,0)']);lamp={x:Math.round(W*.443),y:roadY-339};{const G=g,all=glows;glows=[];lampFront=mk(44,150);g=lampFront.getContext('2d');g.translate(22-lamp.x,92-b);lampPost(lamp.x,roadY-5,363);glows=all;g=G}lampPost(lamp.x,roadY-5,363);
   const shape=mk(284,144);g=shape.getContext('2d');for(let i=0;i<13;i++){const w=140*Math.sqrt(1-((i-6)/6.6)**2);R(142-w,119+i,w*2,1,'#07090f')};g.drawImage(drawCab(),0,0);g=front.getContext('2d');g.drawImage(shape,cx,cy);
   glows.push(()=>{R(cx+126,cy+1,38,9,'#d8761c');R(cx+127,cy+2,36,7,'#ffbf5c');const T=['11101001010111','01010101100010','01011100100010','01010101010111'];T.forEach((r,j)=>[...r].forEach((v,i)=>v==='1'&&R(cx+138+i,cy+4+j,1,1,'#5b2c0c')));R(cx+126,cy+10,38,1,'#0a0c14');for(let j=0;j<12;j++)R(cx+5+(j<2||j>9?1:0),cy+74+j,5-(j<2||j>9?1:0),1,'#fff6d8');R(cx+7,cy+77,2,6,'#ffffff');R(cx+270,cy+72,4,13,'#e8412f');R(cx+271,cy+74,2,4,'#ffb3a0');R(cx+270,cy+80,4,1,'#7a1a14')});
@@ -467,6 +469,6 @@ function play(on){running=on;if(on&&!raf){last=performance.now();raf=requestAnim
 let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{build();soften()},120)});
 build();play(true);
 // the app screen sits on a soft, live copy of the street. Half size, smoothed twice: cheap enough for every frame
-let soft=null;function soften(){if(!soft)return;const w=Math.round(W/2),h=Math.round(H/2);if(soft.width!==w||soft.height!==h){soft.width=w;soft.height=h}soft.style.width=cv.style.width;soft.style.height=cv.style.height;const G=soft.getContext('2d');G.imageSmoothingEnabled=true;G.globalAlpha=1;G.drawImage(cv,0,0,w,h);G.drawImage(air,0,0,w,h);G.globalAlpha=.5;G.drawImage(soft,1,1);G.drawImage(soft,-1,0);G.globalAlpha=.1;G.fillStyle='#060818';G.fillRect(0,0,w,h);G.globalAlpha=1}
+let soft=null;function soften(){if(!soft)return;const w=Math.round(W/2),h=Math.round(H/2);if(soft.width!==w||soft.height!==h){soft.width=w;soft.height=h}soft.style.width=cv.style.width;soft.style.height=cv.style.height;soft.style.left=cv.style.left;const G=soft.getContext('2d');G.imageSmoothingEnabled=true;G.globalAlpha=1;G.drawImage(cv,0,0,w,h);G.drawImage(air,0,0,w,h);G.globalAlpha=.5;G.drawImage(soft,1,1);G.drawImage(soft,-1,0);G.globalAlpha=.1;G.fillStyle='#060818';G.fillRect(0,0,w,h);G.globalAlpha=1}
 window.Scene={behind(c){soft=c;soften()}};
 }

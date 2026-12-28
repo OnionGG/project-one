@@ -25,6 +25,3 @@
 - Private build = this core + Gmail, Claude check-ins and iPad/PC sync
 - Public build = this core + its own sign-in and storage
 - Both plug in through store.js and the #addons slot, so the core is shared
-
-## Parked
-- A proper portrait layout

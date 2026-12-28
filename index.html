@@ -2,22 +2,25 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Project One</title>
 <meta name="claude:search" content="A daily planner and habit tracker styled as a pixel art game. It opens on a rainy London street at night, on a hill with terraced houses, a park and a black cab, above a misty city where a distant Big Ben tells the real time. Tapping the street blurs it and drops in three columns: calendar, goals and habits, with a work day toggle and a streak.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+20&display=swap">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Project One">
 <meta name="theme-color" content="#070a18">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="style.css"></head><body>
+<div id="stage">
 <canvas id="scene" role="img" aria-label="A rainy London street at night, with Big Ben showing the time"></canvas>
 <canvas id="air" aria-hidden="true"></canvas>
 <div id="vig"></div>
 <canvas id="blur" aria-hidden="true"></canvas>
+</div>
 <button id="enter"><span>Tap to open your day</span></button>
 <main id="app">
-<header><button id="leave">Back to the street</button><span class="gap"></span><button id="settings">Settings</button><div id="streak" aria-live="polite"><b>0</b><span>day streak</span></div></header>
+<header><button id="leave">Back<span class="wide"> to the street</span></button><span class="gap"></span><button id="settings">Settings</button><div id="streak" aria-live="polite"><b>0</b><span>day streak</span></div></header>
 <div id="cols">
 <section id="cal"><div><div id="time"></div><div id="date"></div></div>
 <div class="month"><button id="prev" aria-label="Previous month">&lt;</button><h3 id="mon"></h3><button id="next" aria-label="Next month">&gt;</button></div>
@@ -30,7 +33,8 @@
 <div class="foot"><button id="editset">Usual goals</button><button id="plan">Plan tomorrow</button></div></section>
 <section id="habcol"><div class="top"><h2>Habits</h2><span>Today</span></div><div class="list" id="habits"></div>
 <div class="foot"><button id="edithab">Edit habits</button></div></section>
-</div></main>
+</div>
+<nav id="tabs" aria-label="Pages"><button>Calendar</button><button>Goals</button><button>Habits</button></nav></main>
 <div id="veil" hidden><div id="dlg" role="dialog" aria-modal="true"></div></div>
 <button id="finale" hidden><span></span></button>
 <div id="toast" role="status" hidden><span></span><button>Undo</button></div>

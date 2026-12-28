@@ -104,6 +104,13 @@ $('veil').onclick=e=>{if(e.target===$('veil')&&S.last===now&&$('dlg').querySelec
 for(const[f,i,arr]of[['fe','ie','events'],['fg','ig','own']])$(f).onsubmit=e=>{e.preventDefault();const t=$(i).value.trim();if(!t)return;click();day(sel)[arr].push(arr==='own'?{id:uid(),t,done:false}:{id:uid(),t});$(i).value='';save();render();const l=$(arr==='own'?'goals':'events');l.scrollTop=l.scrollHeight};
 for(const b of $('type').children)b.onclick=()=>{click();day(sel).type=b.dataset.t;save();render()};
 for(const[i,n]of[['prev',-1],['next',1]])$(i).onclick=()=>{click();const[y,m]=view.split('-').map(Number);view=key(new Date(y,m-1+n,1,12)).slice(0,7);drawCal()};
+// upright phones show one column at a time
+const cols=$('cols'),tabs=[...$('tabs').children],still=matchMedia('(prefers-reduced-motion: reduce)');let page=1;
+const mark=()=>tabs.forEach((b,i)=>b.setAttribute('aria-current',i===page));
+const turn=(i,smooth)=>cols.scrollTo({left:i*cols.clientWidth,behavior:smooth&&!still.matches?'smooth':'instant'});
+tabs.forEach((b,i)=>b.onclick=()=>{click();turn(i,true)});
+cols.addEventListener('scroll',()=>{const i=Math.round(cols.scrollLeft/Math.max(1,cols.clientWidth));if(i!==page&&cols.scrollWidth>cols.clientWidth+9){page=i;mark()}},{passive:true});
+addEventListener('resize',()=>{const i=page;requestAnimationFrame(()=>turn(i))});mark();turn(page);
 // the street keeps running behind the app. Its soft copy is only dropped once the fade back has finished
 function show(on){open=on;clearTimeout(show.t);if(on)Scene.behind($('blur'));root.classList.toggle('open',on);show.t=setTimeout(()=>on?morning():Scene.behind(null),620)}
 $('enter').onclick=()=>{click();if(S.sound)Sound.up();if(S.street)Sound.street(true);Sound.muffle(true);show(true)};
